@@ -100,7 +100,7 @@
     "SPRITES.md"
   ],
   "dependencies": {
-    "@maplibre/maplibre-gl-style-spec": "^26.9.0"
+    "@maplibre/maplibre-gl-style-spec": "^27.0.0"
   },
   "peerDependencies": {
     "maplibre-gl": ">=5.5.0"
