@@ -206,3 +206,17 @@ jobs:
       contents: read
       pages: write
       id-token: write
+
+  # Thanks the Partner sponsors in the release notes, as the Partner tier promises.
+  # A job of its own after release, so it can never hold back the release itself.
+  # See https://github.com/versatiles-org/.github/tree/main/actions/thank-partners
+  thank-partners:
+    name: Thank Partner sponsors
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # edits the release notes
+    steps:
+      - uses: versatiles-org/.github/actions/thank-partners@main
+        with:
+          tag: ${{ github.ref_name }}
