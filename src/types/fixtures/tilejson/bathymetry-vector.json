@@ -1,11 +1,27 @@
 {
-	"bounds": [-180, -81.255032, 180, 85.051129],
+	"attribution": "Derived product from the <a href=\"https://www.gebco.net/data_and_products/historical_data_sets/#gebco_2021\">GEBCO 2021 Grid</a>, made with <a href=\"https://www.naturalearthdata.com/\">NaturalEarth</a> by <a href=\"https://opendem.info\">OpenDEM</a>",
+	"bounds": [-180, -81.23926, 180, 85.051129],
+	"center": [0, 0, 0],
+	"description": "Bathymetry depth vector layers, created by OpenDEM <https://opendem.info/> using Data from GEBCO 2021 Grid <https://www.gebco.net/data_and_products/gridded_bathymetry_data/> and Natural Earth <https://www.naturalearthdata.com/>",
 	"maxzoom": 10,
 	"minzoom": 0,
+	"name": "OpenDEM GEBCO Bathymetry",
 	"tile_format": "application/vnd.mapbox-vector-tile",
 	"tile_schema": "other",
 	"tile_type": "vector",
 	"tilejson": "3.0.0",
 	"tiles": ["/tiles/bathymetry-vector/{z}/{x}/{y}"],
-	"vector_layers": [{ "fields": { "mindepth": "Number" }, "id": "bathymetry", "maxzoom": 10, "minzoom": 0 }]
+	"type": "overlay",
+	"vector_layers": [
+		{
+			"description": "",
+			"fields": {
+				"min_depth": "Number"
+			},
+			"id": "bathymetry",
+			"maxzoom": 10,
+			"minzoom": 0
+		}
+	],
+	"version": "2"
 }
