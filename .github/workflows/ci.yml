@@ -18,10 +18,15 @@ env:
 jobs:
   lint-test:
     name: Lint and Test
-    runs-on: macos-latest
+    # Pinned for the native renderer, like the release job: see `release.yml`. Move both together.
+    runs-on: ubuntu-24.04
     steps:
-      - name: Install optipng
-        run: brew install optipng
+      # The same packages as in `release.yml`, which explains them: optipng for the sprites, the rest
+      # for the native renderer in the e2e tests.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y optipng libopengl0 libegl1 libgles2 xvfb
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -49,11 +54,13 @@ jobs:
       # This also adds typecheck and check-exports to CI, neither of which ran here before. They are
       # not redundant with the build: `tsc --noEmit` covers tests and scripts, which rollup never
       # compiles, and `check-exports` is what proves a public type is reachable from an entry point.
+      #
+      # `xvfb-run -a`, here and for the coverage: the native renderer needs an X display.
       - name: Check (format, lint, build, typecheck, exports, tests)
-        run: npm run check-ci
+        run: xvfb-run -a npm run check-ci
 
       - name: Generate coverage
-        run: npm run test-coverage
+        run: xvfb-run -a npm run test-coverage
 
       - name: Upload coverage
         uses: codecov/codecov-action@v7

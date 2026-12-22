@@ -31,9 +31,7 @@ jobs:
       # the module will not load at all (`libOpenGL.so.0: cannot open shared object file`), and with
       # them but no display it loads and then aborts mid-render (`Failed to open X display`, SIGABRT),
       # because its Linux backend draws through GLX rather than surfaceless EGL. Hence xvfb, and the
-      # `xvfb-run` wrapper on the step below. CI needs none of this: its test job runs on macos-latest,
-      # where the GL stack is part of the OS and there is no X server in the picture. This is the only
-      # job that runs the native renderer on Linux.
+      # `xvfb-run` wrapper on the step below. The test job in `ci.yml` needs the same packages.
       - name: Install system dependencies
         # `apt-get update` first: the runner image's package lists go stale, and installing from them
         # fails once Ubuntu replaces a listed version (v9.1.1: libegl-mesa0, 404 Not Found).
