@@ -83,7 +83,8 @@ function filters(vocab: BoundaryVocabulary) {
 			['==', ['get', 'disputed'], yes],
 			...notMaritime,
 		] as FilterSpecification,
-		STATE: ['all', ['==', ['get', level], 4], ['!=', ['get', 'disputed'], yes], ...notMaritime] as FilterSpecification,
+		// Disputed or not: there is no state counterpart to the DISPUTED line, so excluding them left gaps.
+		STATE: ['all', ['==', ['get', level], 4], ...notMaritime] as FilterSpecification,
 		MARITIME: [
 			'all',
 			['==', ['get', level], 2],
