@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import type { FillLayerSpecification, SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { osm } from '../../api/index.js';
 import { SLOT_BELOW_FILLS, SLOT_BELOW_LABELS, SLOT_BELOW_STREETS, SLOT_BELOW_SYMBOLS } from './index.js';
@@ -291,5 +292,23 @@ describe('layer IDs do not depend on colour values', () => {
 	it('keeps the same IDs under recolor options that collapse colours together', () => {
 		for (const recolor of [{ saturate: -1 }, { invertBrightness: true }, { contrast: 0 }, { brightness: 1 }])
 			expect(idsOf(osm({ recolor })), JSON.stringify(recolor)).toStrictEqual(defaultIds);
+	});
+});
+
+describe('aerialways', () => {
+	const layers = osm().layers.filter((layer) => /^aerialway(:outline)?$/.test(layer.id));
+	const draws = (kind: string) =>
+		layers.map((layer) =>
+			featureFilter((layer as { filter?: unknown }).filter as never, `layers.${layer.id}.filter`).filter(
+				{ zoom: 14 } as never,
+				{ type: 2, properties: { kind } } as never
+			)
+		);
+
+	it('draws mixed lifts, line and outline, like the other lifts (issue #162)', () => {
+		expect(layers).toHaveLength(2);
+		expect(draws('gondola')).toStrictEqual([true, true]);
+		expect(draws('mixed_lift')).toStrictEqual([true, true]);
+		expect(draws('zip_line')).toStrictEqual([false, false]);
 	});
 });

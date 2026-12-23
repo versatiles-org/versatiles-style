@@ -213,7 +213,18 @@ function buildStructures(): MaplibreLayerDefinition[] {
 						['get', 'kind'],
 						[
 							'literal',
-							['cable_car', 'gondola', 'goods', 'chair_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope-tow'],
+							[
+								'cable_car',
+								'gondola',
+								'mixed_lift', // proposed for Shortbread 1.2; matches nothing in older tiles
+								'goods',
+								'chair_lift',
+								'drag_lift',
+								't-bar',
+								'j-bar',
+								'platter',
+								'rope-tow',
+							],
 						],
 					] as FilterSpecification,
 				});
