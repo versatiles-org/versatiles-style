@@ -47,6 +47,8 @@ export function inlinedFields(tj: TileJSONSpecification & { tile_size?: number }
 		...(tj.minzoom !== undefined && { minzoom: tj.minzoom }),
 		...(tj.maxzoom !== undefined && { maxzoom: tj.maxzoom }),
 		...boundsField(tj),
+		// MapLibre assumes `xyz`, and would ask a `tms` tileset for vertically flipped rows.
+		...(tj.scheme && { scheme: tj.scheme }),
 		...(tj.attribution && { attribution: normalizeAttribution(tj.attribution) }),
 		// Only declare tileSize when the document states one (see the tile_size fix).
 		...(tj.tile_size !== undefined && { tileSize: tj.tile_size }),

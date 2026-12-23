@@ -84,6 +84,17 @@ describe('inlineSources()', () => {
 		expect((out.sources['v'] as Record<string, unknown>).vector_layers).toStrictEqual(vector_layers);
 	});
 
+	it.each([
+		['vector', vectorTJ],
+		['raster', { tiles: ['https://t/{z}/{x}/{y}'] }],
+		['raster-dem', { tiles: ['https://t/{z}/{x}/{y}'] }],
+	])('keeps the `tms` scheme of a %s tileset, whose rows are flipped', async (type, tj) => {
+		const out = await inlineSources(styleWith({ s: { type, url: 'https://t/tiles.json' } }), {
+			fetch: vi.fn(() => Promise.resolve(json({ ...tj, scheme: 'tms' }))),
+		});
+		expect(out.sources['s']).toMatchObject({ scheme: 'tms' });
+	});
+
 	it('carries an MLT encoding onto a vector source', async () => {
 		const out = await inlineSources(styleWith({ v: { type: 'vector', url: 'https://t/tiles.json' } }), {
 			fetch: vi.fn(() => Promise.resolve(json({ ...vectorTJ, tile_format: 'application/vnd.maplibre-tile' }))),

@@ -12,6 +12,7 @@ export function buildElevationSource(elevation: string | TileJSONSpecification):
 	minzoom?: number;
 	maxzoom?: number;
 	bounds?: [number, number, number, number];
+	scheme?: 'tms' | 'xyz';
 	attribution?: string;
 } {
 	if (typeof elevation === 'string') {
@@ -35,6 +36,7 @@ export function buildElevationSource(elevation: string | TileJSONSpecification):
 		...(elevation.minzoom !== undefined && { minzoom: elevation.minzoom }),
 		...(elevation.maxzoom !== undefined && { maxzoom: elevation.maxzoom }),
 		...boundsField(elevation),
+		...(elevation.scheme && { scheme: elevation.scheme }),
 		...(elevation.attribution && { attribution: normalizeAttribution(elevation.attribution) }),
 	};
 }

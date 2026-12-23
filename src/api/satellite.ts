@@ -162,7 +162,7 @@ function satelliteFn(options?: SatelliteOptions): StyleSpecification {
 
 // Build the OSM vector source descriptor for the overlay.
 function buildOsmVectorSource(source: TileSource): Record<string, unknown> {
-	return buildSourceDescriptor('vector', source, { scheme: 'xyz' });
+	return buildSourceDescriptor('vector', source);
 }
 
 // ── Static properties ─────────────────────────────────────────────────────────

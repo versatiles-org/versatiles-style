@@ -1481,7 +1481,7 @@ inlineSources(
 ```
 
 Resolves every `url`-referencing source in a style into a self-contained one: fetches the
-TileJSON, inlines `tiles`, `minzoom`, `maxzoom`, `bounds`, `attribution` and, for vector tiles,
+TileJSON, inlines `tiles`, `minzoom`, `maxzoom`, `bounds`, `scheme`, `attribution` and, for vector tiles,
 `vector_layers`, and removes the `url`. Returns a new style; the input is not mutated. Sources
 without a `url` are left alone.
 

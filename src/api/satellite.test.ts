@@ -578,3 +578,20 @@ describe('satellite()', () => {
 		expect(langs).toContain('en');
 	});
 });
+
+describe('satellite() — the tile scheme', () => {
+	const sources = (urls: object) => satellite({ osmOverlay: {}, urls }).sources;
+	const tms = { tiles: ['https://t/{z}/{x}/{y}'], scheme: 'tms' as const };
+
+	it('is taken from a TileJSON object, for the imagery and the overlay', () => {
+		expect(sources({ satellite: tms, osm: { ...tms, vector_layers: [] } })).toMatchObject({
+			satellite: { scheme: 'tms' },
+			'versatiles-shortbread': { scheme: 'tms' },
+		});
+	});
+
+	// MapLibre prefers what the style states over the document it references.
+	it('is not stated for a URL, which would override the document', () => {
+		expect(sources({ osm: 'https://t/tiles.json' })['versatiles-shortbread']).not.toHaveProperty('scheme');
+	});
+});
