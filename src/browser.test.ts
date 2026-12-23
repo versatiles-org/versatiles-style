@@ -112,6 +112,7 @@ describe('the browser entry', () => {
 			'inspectorStyle',
 			'inlineSources',
 			'fetchTileJSON',
+			'clearTileSourceCache',
 		]) {
 			expect(typeof (browser as Record<string, unknown>)[name], name).toBe('function');
 		}

@@ -23,6 +23,7 @@
   - [`isDarkMode(): boolean`](#isdarkmode-boolean)
   - [`labelLanguage(language): string`](#labellanguagelanguage-string)
   - [`fetchTileJSON(url, options?): Promise<TileJSONSpecification>`](#fetchtilejsonurl-options-promisetilejsonspecification)
+  - [`clearTileSourceCache()`](#cleartilesourcecache-void)
   - [`fetchFontFaces(urls?, options?): Promise<FontFaceInfo[] | undefined>`](#fetchfontfacesurls-options-promisefontfaceinfo--undefined)
     - [`fontCovers(face, language): boolean | undefined`](#fontcoversface-language-boolean--undefined)
     - [`fontScripts(face): string[]`, `languageScript(language): string | undefined`, `textScripts(text): string[]` and `FONT_SCRIPTS`](#fontscriptsface-string-languagescriptlanguage-string--undefined-textscriptstext-string-and-font_scripts)
@@ -1371,6 +1372,15 @@ fetchTileJSON(
 Only needed when TileJSON metadata must be available at style-build time: to inline a source via `urls`, or to inspect a tileset with `osm.languages(tileJSON)`. For `osm` and `satellite`, passing a URL string in `urls` is simpler — the call stays synchronous and MapLibre resolves the document at map load.
 
 To resolve an already-built style rather than a single document, use [`inlineSources()`](#inlinesourcesstyle-options-promisestylespecification).
+
+---
+
+## `clearTileSourceCache(): void`
+
+`inlineSources()`, `fetchTileJSON()` and `guessStyle()` keep the TileJSON documents they download with
+the default `fetch` in memory, for as long as the process or page lives. Call this to have them fetched
+again, for example on a long-running server after a tileset was updated. A `fetch` passed as an option is
+never cached.
 
 ---
 

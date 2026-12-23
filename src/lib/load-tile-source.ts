@@ -7,7 +7,13 @@ import { DEFAULT_BASE, resolveUrl } from '../options/index.js';
 // URL share a single network round-trip.
 const blobCache = new Map<string, Promise<Blob>>();
 
-/** Clear the in-memory response cache used by {@link cachingFetch}. */
+/**
+ * Forget every TileJSON downloaded so far, so the next call fetches it again.
+ *
+ * `inlineSources()`, `fetchTileJSON()` and `guessStyle()` keep the documents they download with the
+ * default `fetch` in memory, for as long as the process or page lives. A long-running server calls this
+ * when a tileset has been updated. A `fetch` passed as an option is never cached.
+ */
 export function clearTileSourceCache(): void {
 	blobCache.clear();
 }

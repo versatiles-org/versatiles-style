@@ -174,7 +174,7 @@ writeFileSync('style.json', JSON.stringify(await inlineSources(style)));
 ```
 
 The CDN bundle exposes `osm()`, `satellite()`, `guessStyle()`, `guessSchema()`, `inlineSources()`,
-`fetchTileJSON()`, `Color` and the rest of the documented API. Five things ship in the npm package
+`fetchTileJSON()`, `clearTileSourceCache()`, `Color` and the rest of the documented API. Five things ship in the npm package
 only, because they serve tooling rather than pages:
 
 - `minimizeOptions()`, `toCode()` and `validateOptions()` on `osm`/`satellite` — storing options,

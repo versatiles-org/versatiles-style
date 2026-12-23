@@ -87,6 +87,24 @@ describe('loadTileSource()', () => {
 		});
 	});
 
+	it('downloads a document again after clearTileSourceCache()', async () => {
+		clearTileSourceCache();
+		let version = 0;
+		const spy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(() => Promise.resolve(jsonResponse({ tiles: [`v${++version}/{z}/{x}/{y}`] })));
+		const load = async () => (await loadTileSource('https://cdn.example/tiles.json')).tiles[0];
+		try {
+			expect(await load()).toBe('https://cdn.example/v1/{z}/{x}/{y}');
+			expect(await load()).toBe('https://cdn.example/v1/{z}/{x}/{y}');
+			clearTileSourceCache();
+			expect(await load()).toBe('https://cdn.example/v2/{z}/{x}/{y}');
+		} finally {
+			spy.mockRestore();
+			clearTileSourceCache();
+		}
+	});
+
 	it('throws when the TileJSON request fails', async () => {
 		const fetchFn = vi.fn(() => Promise.resolve(jsonResponse({}, 404)));
 		await expect(loadTileSource('https://cdn.example/tiles.json', fetchFn as unknown as typeof fetch)).rejects.toThrow(

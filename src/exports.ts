@@ -88,7 +88,7 @@ export type { TextGroupMap, LayerGroupMap } from './shortbread/index.js';
  * can inject a schema of their own (`guessStyle(tj, { schemas: [mySchema] })`), not only `omt`.
  */
 export type { SchemaBuilder, SchemaDescriptor, SchemaUrls } from './api/index.js';
-export { inlineSources, fetchTileJSON } from './lib/index.js';
+export { inlineSources, fetchTileJSON, clearTileSourceCache } from './lib/index.js';
 /**
  * Recording the options a style was built from, and reading them back. Opt-in: the builders do not write
  * this themselves — see the note on `styleMetadata`. Free functions, so a bundle that never calls them
