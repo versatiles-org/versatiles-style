@@ -9,14 +9,14 @@ on:
 env:
   FORCE_COLOR: 3
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+# Nothing by default: each job names what it needs, so only `publish` and the docs deploy get an OIDC token.
+permissions: {}
 
 jobs:
   release:
     name: Build and release
+    permissions:
+      contents: write # uploads the release assets
     # Pinned, not `ubuntu-latest`: the prebuilt `@maplibre/maplibre-gl-native` 6.4.1 binary links
     # against ICU 74, which Ubuntu 26.04 does not ship. v9.0.0 failed `Test (e2e)` on
     # `libicuuc.so.74: cannot open shared object file` the week `ubuntu-latest` moved to 26.04.
