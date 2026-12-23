@@ -69,6 +69,24 @@ describe('loadTileSource()', () => {
 		expect(out.maxzoom).toBe(12);
 	});
 
+	describe('with a relative URL', () => {
+		const fetchFn = () => vi.fn(() => Promise.resolve(jsonResponse({ tiles: ['{z}/{x}/{y}'] })));
+		afterEach(() => vi.unstubAllGlobals());
+
+		it('resolves the tiles against the default base, and fetches the URL as written', async () => {
+			const fetch = fetchFn();
+			const out = await loadTileSource('/tiles/osm/tiles.json', fetch);
+			expect(out.tiles).toStrictEqual(['https://tiles.versatiles.org/tiles/osm/{z}/{x}/{y}']);
+			expect(fetch).toHaveBeenCalledWith('/tiles/osm/tiles.json');
+		});
+
+		it('resolves them against the page in a browser, as `fetch` does', async () => {
+			vi.stubGlobal('document', { baseURI: 'https://example.org/maps/index.html' });
+			const out = await loadTileSource('osm/tiles.json', fetchFn());
+			expect(out.tiles).toStrictEqual(['https://example.org/maps/osm/{z}/{x}/{y}']);
+		});
+	});
+
 	it('throws when the TileJSON request fails', async () => {
 		const fetchFn = vi.fn(() => Promise.resolve(jsonResponse({}, 404)));
 		await expect(loadTileSource('https://cdn.example/tiles.json', fetchFn as unknown as typeof fetch)).rejects.toThrow(

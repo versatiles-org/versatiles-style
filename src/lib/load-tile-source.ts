@@ -1,6 +1,6 @@
 import type { TileJSONSpecification } from '../types/index.js';
 import type { FetchLike } from '../options/index.js';
-import { resolveUrl } from '../options/index.js';
+import { DEFAULT_BASE, resolveUrl } from '../options/index.js';
 
 // In-memory cache of successful response bodies, keyed by request URL.
 // Promises (not resolved Blobs) are stored so concurrent requests for the same
@@ -103,6 +103,9 @@ export async function loadTileSource(src: string, fetchFn?: FetchLike): Promise<
 	}
 
 	const tj = (await response.json()) as TileJSONSpecification;
-	// Relative tile paths in a TileJSON are resolved against the TileJSON URL.
-	return resolveTileJSONTiles(tj, src);
+	// Relative tile paths in a TileJSON are resolved against the TileJSON URL. That URL may be relative
+	// itself: `fetch` resolves it against the page, so the same is done here. Outside a page, only a
+	// caller's own `fetch` can load one, and the default base stands in.
+	const page = globalThis.document?.baseURI ?? DEFAULT_BASE;
+	return resolveTileJSONTiles(tj, resolveUrl(page, src));
 }
