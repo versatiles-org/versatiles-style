@@ -1,17 +1,8 @@
 import type { StyleSpecification } from '../types/index.js';
 import { colorOptionsKeys, validateOptions } from '../options/index.js';
-import { minimizeOmtOptions, resolveOmt, type OmtOptions, type ResolvedOmt } from './options.js';
+import { minimizeOmtOptions, resolveOmt, type OmtOptions } from './options.js';
 import { PALETTES, getPaletteColors } from '../themes/index.js';
-import { applyRecolor } from '../color/index.js';
-import {
-	addTerrain,
-	addHillshade,
-	configure3DLighting,
-	applySky,
-	applyProjection,
-	applyIcon,
-} from '../features/index.js';
-import { buildSourceDescriptor, STYLE_METADATA, styleName } from '../lib/index.js';
+import { buildVectorStyle } from '../features/index.js';
 import { getLanguages } from '../lib/index.js';
 import { styleCode, type CodeOptions, type SchemaDescriptor } from '../api/index.js';
 import { OMT_SCHEMA } from './schema.js';
@@ -50,54 +41,13 @@ const SLOT_IDS = Object.freeze({
 	belowLabels: SLOT_BELOW_LABELS,
 } as const);
 
-function buildBase(resolved: ResolvedOmt): StyleSpecification {
-	const source = buildSourceDescriptor('vector', resolved.urls.omt) as StyleSpecification['sources'][string];
-	return {
-		version: 8,
-		name: styleName(resolved.theme),
-		// Copied, not shared: `metadata` is the one part of a built style a caller is likely to annotate
-		// (a name, an author), and the constant is module-level — writing through it rewrote the metadata
-		// of every style the process built afterwards, in every schema.
-		metadata: { ...STYLE_METADATA },
-		glyphs: resolved.urls.glyphsPattern,
-		sprite: resolved.urls.sprite as StyleSpecification['sprite'],
-		sources: { [SOURCE_NAME]: source },
-		layers: [],
-	};
-}
-
 function omtFn(options?: OmtOptions): StyleSpecification {
 	const resolved = resolveOmt(options);
 
-	const style = buildBase(resolved);
-
-	const ctx = buildContext(resolved);
-	style.layers = buildStyleLayers(ctx) as StyleSpecification['layers'];
-
-	applyIcon(style, resolved.icon);
-
-	// Hillshade before terrain: the terrain takes a source of its own when there is a hillshade.
-	if (resolved.features.hillshade !== false) {
-		addHillshade(style, resolved.features.hillshade, resolved.light, resolved.urls.elevation);
-	}
-	if (resolved.features.terrain !== false) {
-		addTerrain(style, resolved.features.terrain, resolved.urls.elevation);
-	}
 	// No `addLandcover`: the low-zoom landcover extension is a property of the VersaTiles Shortbread
 	// tileset, and `features.landcover` is therefore not an option this schema accepts.
-
-	configure3DLighting(style, resolved.light, resolved.projection, resolved.sky);
-
-	if (resolved.sky) {
-		applySky(style, { skyColor: resolved.colors.water, ...resolved.sky });
-	}
-	applyProjection(style, resolved.projection);
-
-	if (resolved.recolor) {
-		applyRecolor(style, resolved.recolor);
-	}
-
-	return style;
+	const source = { id: SOURCE_NAME, tiles: resolved.urls.omt };
+	return buildVectorStyle(resolved, source, buildStyleLayers(buildContext(resolved)));
 }
 
 export const omt = Object.assign(omtFn, {

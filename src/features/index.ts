@@ -7,3 +7,4 @@ export { configure3DLighting } from './light.js';
 export { applySky } from './sky.js';
 export { toOverlayLayers, keepInOverlay } from './satellite-overlay.js';
 export { applyProjection } from './projection.js';
+export { buildVectorStyle } from './vector-style.js';

@@ -1,5 +1,5 @@
 import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
-import type { OsmOptions, ResolvedOsm } from '../options/index.js';
+import type { OsmOptions } from '../options/index.js';
 import { colorOptionsKeys, isLandcoverTileset, isMergedLandcover, resolveOsm } from '../options/index.js';
 import {
 	buildContext,
@@ -11,47 +11,11 @@ import {
 	LANDCOVER_KINDS,
 } from '../shortbread/index.js';
 import { PALETTES, getPaletteColors } from '../themes/index.js';
-import { applyRecolor } from '../color/index.js';
-import {
-	applyIcon,
-	addTerrain,
-	addHillshade,
-	addLandcover,
-	configure3DLighting,
-	applySky,
-	applyProjection,
-} from '../features/index.js';
-import { buildSourceDescriptor, STYLE_METADATA, styleName } from '../lib/index.js';
+import { addLandcover, buildVectorStyle } from '../features/index.js';
 import { getLanguages } from '../lib/index.js';
 import type { SchemaDescriptor } from './schema-builder.js';
 
 const SOURCE_NAME = 'versatiles-shortbread';
-
-// ── Build base style from resolved options ────────────────────────────────────
-
-// The base style skeleton (version, metadata, glyphs/sprite, Shortbread vector source).
-// The source comes from `resolved.urls.osm`: a tile URL template, or a TileJSON whose `tiles[]` have
-// already been made absolute.
-function buildBase(resolved: ResolvedOsm): StyleSpecification {
-	const source = buildSourceDescriptor('vector', resolved.urls.osm) as StyleSpecification['sources'][string];
-
-	const style: StyleSpecification = {
-		version: 8,
-		name: styleName(resolved.theme),
-		// Copied, not shared: `metadata` is the one part of a built style a caller is likely to annotate
-		// (a name, an author), and the constant is module-level — writing through it rewrote the metadata
-		// of every style the process built afterwards, in every schema.
-		metadata: { ...STYLE_METADATA },
-		glyphs: resolved.urls.glyphsPattern,
-		sprite: resolved.urls.sprite as StyleSpecification['sprite'],
-		sources: {
-			[SOURCE_NAME]: source,
-		},
-		layers: [],
-	};
-
-	return style;
-}
 
 function supportsLandcover(tileJSON: TileJSONSpecification): boolean {
 	return isLandcoverTileset(tileJSON) || isMergedLandcover(tileJSON);
@@ -61,53 +25,16 @@ function supportsLandcover(tileJSON: TileJSONSpecification): boolean {
 
 function osmFn(options?: OsmOptions): StyleSpecification {
 	const resolved = resolveOsm(options);
-
-	// 1. Base style (template + URL configuration). No I/O: a URL becomes a source `url`
-	//    that MapLibre resolves at map load; a pre-fetched TileJSON is inlined as-is.
-	const style = buildBase(resolved);
-
-	// 2+3+4. Build the decorated layer list (structure + theme colors/fonts) from per-group modules.
-	// Each module gates its own layers on the resolved `layers:` option (carried in the context):
-	// invisible layers are dropped, opacity is baked in.
-	const ctx = buildContext(resolved);
-	style.layers = buildStyleLayers(ctx) as StyleSpecification['layers'];
-
-	// 5. Icon size scaling + symbol spacing. Text sizing is not here: it is per topic, and was already
-	// applied inside `buildStyleLayers` above.
-	applyIcon(style, resolved.icon);
-
-	// 6. Optional features
-	// Hillshade before terrain: the terrain takes a source of its own when there is a hillshade.
-	if (resolved.features.hillshade !== false) {
-		addHillshade(style, resolved.features.hillshade, resolved.light, resolved.urls.elevation);
-	}
-	if (resolved.features.terrain !== false) {
-		addTerrain(style, resolved.features.terrain, resolved.urls.elevation);
-	}
-	if (resolved.features.landcover) {
+	const source = { id: SOURCE_NAME, tiles: resolved.urls.osm };
+	return buildVectorStyle(resolved, source, buildStyleLayers(buildContext(resolved)), (style) => {
+		if (!resolved.features.landcover) return;
 		addLandcover(style, {
 			kinds: LANDCOVER_KINDS,
 			beforeId: SLOT_IDS.belowFills,
 			source: resolved.urls.landcover,
 			osm: { id: SOURCE_NAME, source: resolved.urls.osm },
 		});
-	}
-
-	configure3DLighting(style, resolved.light, resolved.projection, resolved.sky);
-
-	// Sky (rendered by MapLibre when the map is pitched / in globe projection).
-	// The sky colour follows the palette's `water` unless set; the other sky values are resolved.
-	if (resolved.sky) {
-		applySky(style, { skyColor: resolved.colors.water, ...resolved.sky });
-	}
-	applyProjection(style, resolved.projection);
-
-	// 7. Post-process: recolor
-	if (resolved.recolor) {
-		applyRecolor(style, resolved.recolor);
-	}
-
-	return style;
+	});
 }
 
 // ── Static properties ─────────────────────────────────────────────────────────

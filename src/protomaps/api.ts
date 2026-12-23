@@ -1,23 +1,8 @@
 import type { StyleSpecification } from '../types/index.js';
 import { colorOptionsKeys, validateOptions } from '../options/index.js';
-import {
-	minimizeProtomapsOptions,
-	resolveProtomaps,
-	PROTOMAPS_PLACEHOLDER,
-	type ProtomapsOptions,
-	type ResolvedProtomaps,
-} from './options.js';
+import { minimizeProtomapsOptions, resolveProtomaps, PROTOMAPS_PLACEHOLDER, type ProtomapsOptions } from './options.js';
 import { PALETTES, getPaletteColors } from '../themes/index.js';
-import { applyRecolor } from '../color/index.js';
-import {
-	addTerrain,
-	addHillshade,
-	configure3DLighting,
-	applySky,
-	applyProjection,
-	applyIcon,
-} from '../features/index.js';
-import { buildSourceDescriptor, STYLE_METADATA, styleName } from '../lib/index.js';
+import { buildVectorStyle } from '../features/index.js';
 import { getLanguages } from '../lib/index.js';
 import { styleCode, type CodeOptions, type SchemaDescriptor } from '../api/index.js';
 import { PROTOMAPS_SCHEMA } from './schema.js';
@@ -56,22 +41,6 @@ const SLOT_IDS = Object.freeze({
 	belowLabels: SLOT_BELOW_LABELS,
 } as const);
 
-function buildBase(resolved: ResolvedProtomaps): StyleSpecification {
-	const source = buildSourceDescriptor('vector', resolved.urls.protomaps) as StyleSpecification['sources'][string];
-	return {
-		version: 8,
-		name: styleName(resolved.theme),
-		// Copied, not shared: `metadata` is the one part of a built style a caller is likely to annotate
-		// (a name, an author), and the constant is module-level — writing through it rewrote the metadata
-		// of every style the process built afterwards, in every schema.
-		metadata: { ...STYLE_METADATA },
-		glyphs: resolved.urls.glyphsPattern,
-		sprite: resolved.urls.sprite as StyleSpecification['sprite'],
-		sources: { [SOURCE_NAME]: source },
-		layers: [],
-	};
-}
-
 function protomapsFn(options?: ProtomapsOptions): StyleSpecification {
 	const resolved = resolveProtomaps(options);
 
@@ -87,35 +56,10 @@ function protomapsFn(options?: ProtomapsOptions): StyleSpecification {
 		);
 	}
 
-	const style = buildBase(resolved);
-
-	const ctx = buildContext(resolved);
-	style.layers = buildStyleLayers(ctx) as StyleSpecification['layers'];
-
-	applyIcon(style, resolved.icon);
-
-	// Hillshade before terrain: the terrain takes a source of its own when there is a hillshade.
-	if (resolved.features.hillshade !== false) {
-		addHillshade(style, resolved.features.hillshade, resolved.light, resolved.urls.elevation);
-	}
-	if (resolved.features.terrain !== false) {
-		addTerrain(style, resolved.features.terrain, resolved.urls.elevation);
-	}
 	// No `addLandcover`: Protomaps' coarse low-zoom band is its own `landcover` layer, emitted by the
 	// landcover module when `features.landcover` is on (see `layers/landcover.ts`).
-
-	configure3DLighting(style, resolved.light, resolved.projection, resolved.sky);
-
-	if (resolved.sky) {
-		applySky(style, { skyColor: resolved.colors.water, ...resolved.sky });
-	}
-	applyProjection(style, resolved.projection);
-
-	if (resolved.recolor) {
-		applyRecolor(style, resolved.recolor);
-	}
-
-	return style;
+	const source = { id: SOURCE_NAME, tiles: resolved.urls.protomaps };
+	return buildVectorStyle(resolved, source, buildStyleLayers(buildContext(resolved)));
 }
 
 export const protomaps = Object.assign(protomapsFn, {
