@@ -268,6 +268,28 @@ describe('guessStyle() — raster tiles', () => {
 	});
 });
 
+describe('guessStyle() — imagery is recognised by whole words in the name', () => {
+	const isSatellite = async (name: string) =>
+		'satellite' in (await guessStyle({ name, tiles: ['https://t/{z}/{x}/{y}.png'] })).sources;
+
+	it.each([
+		'VersaTiles - Satellite + Orthophotos',
+		'Satellitenbilder',
+		'swiss_ortho_2024',
+		'Orthofoto Berlin',
+		'Digital Orthophoto',
+		'Orthoimagery',
+		'aerial',
+		'World Imagery',
+	])('%s', async (name) => {
+		expect(await isSatellite(name)).toBe(true);
+	});
+
+	it.each(['Northolt plan', 'Orthodox churches', 'Aerialways', 'Orthographic relief', ''])('not "%s"', async (name) => {
+		expect(await isSatellite(name)).toBe(false);
+	});
+});
+
 describe('guessStyle() — TileJSON other servers publish', () => {
 	const vector = { tiles: ['https://t/{z}/{x}/{y}'], vector_layers: [{ id: 'rivers' }] };
 

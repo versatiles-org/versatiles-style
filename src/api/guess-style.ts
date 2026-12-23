@@ -50,7 +50,13 @@ export type GuessStyleOptions = {
 	schemas?: readonly SchemaBuilder[];
 };
 
-const SATELLITE_HINTS = new Set(['satellite', 'aerial', 'ortho', 'imagery']);
+/**
+ * Words in a tileset's name that mean imagery. Whole words, since "Aerialways" and "Northolt" contain
+ * "aerial" and "ortho" too. Anything but a letter ends a word, so `swiss_ortho_2024` counts. "satellite"
+ * may go on, as in the German "Satellitenbilder".
+ */
+const SATELLITE_HINT =
+	/(?<!\p{L})(satellite\p{L}*|aerials?|imagery|ortho((ph|f)otos?|photography|images?|imagery|mosaics?)?)(?!\p{L})/iu;
 
 /** Whether a caller's own schema — one `guessSchema` does not know — looks like this tileset. */
 function looksLike(tj: TileJSONSpecificationVector, sourceLayers: readonly string[]): boolean {
@@ -111,8 +117,7 @@ function buildElevationStyle(tj: TileJSONSpecification, base: string): StyleSpec
 }
 
 function isSatelliteHint(tj: TileJSONSpecification): boolean {
-	const name = ((tj as { name?: string }).name ?? '').toLowerCase();
-	return SATELLITE_HINTS.has(name) || [...SATELLITE_HINTS].some((hint) => name.includes(hint));
+	return SATELLITE_HINT.test(String((tj as { name?: unknown }).name ?? ''));
 }
 
 /**
