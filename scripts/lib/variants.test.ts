@@ -45,8 +45,9 @@ describe('getStyleVariants(PUBLISHED_FEATURES)', () => {
 		}
 	});
 
-	it('keeps every style valid', () => {
-		for (const { name, build } of published) expect(validateStyleMin(build()), name).toStrictEqual([]);
+	// One test per style: validating all of them in one test passed the 5 s timeout on a CI runner with coverage on.
+	it.each(published.map((v) => [v.name, v] as const))('keeps %s valid', (_name, variant) => {
+		expect(validateStyleMin(variant.build())).toStrictEqual([]);
 	});
 });
 
