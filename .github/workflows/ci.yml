@@ -46,7 +46,7 @@ jobs:
         run: npm audit --omit dev
 
       # One script rather than a list of steps, so CI and `npm run check` cannot drift apart. The
-      # difference between them is deliberate and is the whole reason for a second name: `check` runs
+      # main difference between them is the reason for a second name: `check` runs
       # `format` (which rewrites files), `check-ci` runs `format:check` (which fails instead). CI must
       # never be able to "pass" by editing the working tree. (The build does end with a `format`, to
       # undo how `vrt doc-insert` pads the README's tables — but only after `format:check` has run.)
@@ -55,12 +55,11 @@ jobs:
       # not redundant with the build: `tsc --noEmit` covers tests and scripts, which rollup never
       # compiles, and `check-exports` is what proves a public type is reachable from an entry point.
       #
-      # `xvfb-run -a`, here and for the coverage: the native renderer needs an X display.
-      - name: Check (format, lint, build, typecheck, exports, tests)
+      # Its test run writes the coverage report, so the suite runs only once.
+      #
+      # `xvfb-run -a`: the native renderer needs an X display.
+      - name: Check (format, lint, build, typecheck, exports, tests with coverage)
         run: xvfb-run -a npm run check-ci
-
-      - name: Generate coverage
-        run: xvfb-run -a npm run test-coverage
 
       - name: Upload coverage
         uses: codecov/codecov-action@v7

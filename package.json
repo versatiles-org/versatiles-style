@@ -35,7 +35,7 @@
   },
   "scripts": {
     "check": "npm run format && npm run lint && npm run build && npm run typecheck && npm run check-exports && npm run test:all",
-    "check-ci": "npm run format:check && npm run lint && npm run build && npm run typecheck && npm run check-exports && npm run test:all",
+    "check-ci": "npm run format:check && npm run lint && npm run build && npm run typecheck && npm run check-exports && npm run test-coverage",
     "check-exports": "tsx scripts/check-exports.ts",
     "compare": "tsx scripts/compare/compare.ts",
     "build": "rm -rf release; npm run build-browser && npm run build-node && npm run build-styles && npm run build-sprites && npm run icons-report && npm run doc",

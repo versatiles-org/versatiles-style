@@ -22,7 +22,7 @@ Docs to read rather than guess from: `API_DESIGN.md` (the API contract and the v
 ```sh
 npm run format              # Prettier, rewrites files
 npm run check               # full gate: format, lint, build, typecheck, check-exports, test:all
-npm run check-ci            # the same with format:check, as CI runs it
+npm run check-ci            # the same with format:check and coverage, as CI runs it
 npm test                    # unit project only
 npm run test:e2e            # e2e project only; browser-bundle tests skip unless the bundle is built
 npm run test:all            # both projects
