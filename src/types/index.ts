@@ -4,6 +4,7 @@ export type { TileJSONSpecification, TileJSONSpecificationRaster, TileJSONSpecif
 export {
 	assertTileJSONSpecification,
 	assertRasterTileJSONSpecification,
+	assertUsableTileJSON,
 	isTileJSONSpecification,
 	isRasterTileJSONSpecification,
 } from './tilejson.js';

@@ -160,9 +160,8 @@ export const satellite = Object.assign(satelliteCore, {
 // ── TileJSON validation ───────────────────────────────────────────────────────
 //
 // npm only. These check a TileJSON document a caller holds — the question a tool that ingests tilesets
-// asks, not a page that builds a style: `guessStyle` already validates what it fetches, and throws the
-// same errors. `assertTileJSONSpecification` is in the CDN bundle either way because `guessStyle` calls
-// it; being free to re-export is not a reason to widen the surface a page has to read.
+// asks, not a page that builds a style. The builders check what they read themselves, with the more
+// lenient `assertUsableTileJSON`, so the CDN bundle does not carry these.
 
 export {
 	assertTileJSONSpecification,

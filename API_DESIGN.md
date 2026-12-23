@@ -1487,6 +1487,11 @@ So is a `url` with a scheme other than `http(s)`. A `pmtiles://…` source is no
 reference: MapLibre reads the archive through a registered protocol, so it stays as it is while
 the style's other sources are inlined.
 
+A fetched document is checked for what the style needs: `tiles`, zooms, `bounds`, `attribution`,
+`scheme` and `vector_layers`. The check is more lenient than `assertTileJSONSpecification()`, so
+TileJSON 2.x documents work too. `bounds` that cross the antimeridian (west greater than east) are left
+out, because MapLibre would draw nothing with them. `guessStyle()` and `inspectorStyle()` do the same.
+
 This is the asynchronous half of the API. `osm()` and `satellite()` build a style with no I/O;
 this fetches whatever they left as a reference. It is orthogonal to style building, so it also
 works on `guessStyle()` output and on hand-written styles.

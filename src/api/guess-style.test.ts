@@ -268,6 +268,19 @@ describe('guessStyle() — raster tiles', () => {
 	});
 });
 
+describe('guessStyle() — TileJSON other servers publish', () => {
+	const vector = { tiles: ['https://t/{z}/{x}/{y}'], vector_layers: [{ id: 'rivers' }] };
+
+	it.each([{ tilejson: '2.2.0' }, { bounds: [170, -50, -170, -30] }, { center: [0, 0, 1.5] }])(
+		'draws a tileset with %j',
+		async (extra) => {
+			const style = await guessStyle({ ...vector, ...extra } as never);
+			expect(layerTypes(style)).toStrictEqual(['background', 'fill', 'line', 'symbol']);
+			expect(style.sources['tiles']).not.toHaveProperty('bounds');
+		}
+	);
+});
+
 // ── Error safety ──────────────────────────────────────────────────────────────
 
 describe('guessStyle() — never throws', () => {

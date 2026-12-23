@@ -1,5 +1,5 @@
 import type { StyleSpecification, TileJSONSpecification, TileJSONSpecificationVector } from '../types/index.js';
-import { assertTileJSONSpecification } from '../types/index.js';
+import { assertUsableTileJSON } from '../types/index.js';
 import type { FetchLike, OsmUrlsOptions } from '../options/index.js';
 import { DEFAULT_BASE, resolveHillshade, resolveLight, resolveTerrain } from '../options/index.js';
 import { demEncoding, inlinedFields, loadTileSource, resolveTileJSONTiles } from '../lib/index.js';
@@ -167,7 +167,7 @@ export async function guessStyle(
 			throw new TypeError('guessStyle: source must be a non-empty URL or a TileJSON object');
 		}
 
-		assertTileJSONSpecification(tileJSON);
+		assertUsableTileJSON(tileJSON);
 		if (isVectorTileJSON(tileJSON)) {
 			const builders = [osm, ...(options?.schemas ?? [])];
 			// A built-in schema is recognised by `guessSchema`, and built only if its builder is at hand:

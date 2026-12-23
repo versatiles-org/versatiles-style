@@ -208,3 +208,47 @@ describe('attribution normalisation', () => {
 		expect((out.sources['v'] as Record<string, unknown>).attribution).toBe(attribution);
 	});
 });
+
+// Documents the strict public validator rejects, but whose tiles draw fine.
+describe('inlineSources() accepts what other tile servers publish', () => {
+	const inline = async (extra: object) => {
+		const fetchFn = vi.fn(() => Promise.resolve(json({ ...vectorTJ, ...extra })));
+		const style = styleWith({ v: { type: 'vector', url: 'https://t/tiles.json' } });
+		const out = await inlineSources(style, { fetch: fetchFn });
+		return out.sources['v'] as Record<string, unknown>;
+	};
+
+	it.each(['2.0.0', '2.2.0', '3.0.1'])('TileJSON %s', async (tilejson) => {
+		expect((await inline({ tilejson })).tiles).toEqual(vectorTJ.tiles);
+	});
+
+	it('a fractional zoom in `center`', async () => {
+		expect((await inline({ center: [13.4, 52.5, 9.5] })).tiles).toEqual(vectorTJ.tiles);
+	});
+
+	it('bounds that miss ±180 by a rounding error, which MapLibre clamps', async () => {
+		const bounds = [-180.0000001, -85, 180, 85];
+		expect((await inline({ bounds })).bounds).toEqual(bounds);
+	});
+
+	// MapLibre matches no tile against bounds whose west is greater than their east, so passing them on
+	// would draw an empty map.
+	it('bounds that cross the antimeridian, which it leaves out', async () => {
+		const source = await inline({ bounds: [170, -50, -170, -30] });
+		expect(source.tiles).toEqual(vectorTJ.tiles);
+		expect(source).not.toHaveProperty('bounds');
+	});
+
+	it.each([
+		['tiles', { tiles: [] }],
+		['attribution', { attribution: 1 }],
+		['bounds', { bounds: [1, 2, 3] }],
+		['minzoom', { minzoom: 1.5 }],
+		['maxzoom', { maxzoom: -1 }],
+		['minzoom', { minzoom: 9, maxzoom: 2 }],
+		['scheme', { scheme: 'zxy' }],
+		['vector_layers', { vector_layers: [null] }],
+	])('but still rejects a broken `%s`: %j', async (field, extra) => {
+		await expect(inline(extra)).rejects.toThrow(`spec.${field}`);
+	});
+});

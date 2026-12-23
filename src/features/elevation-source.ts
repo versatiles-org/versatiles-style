@@ -1,5 +1,5 @@
 import type { TileJSONSpecification } from '../types/index.js';
-import { demEncoding, normalizeAttribution } from '../lib/index.js';
+import { boundsField, demEncoding, normalizeAttribution } from '../lib/index.js';
 
 // Builds a MapLibre raster-dem source descriptor from either a tile URL pattern string
 // or a fully resolved TileJSONSpecification. Shared by addTerrain and addHillshade.
@@ -34,7 +34,7 @@ export function buildElevationSource(elevation: string | TileJSONSpecification):
 		encoding,
 		...(elevation.minzoom !== undefined && { minzoom: elevation.minzoom }),
 		...(elevation.maxzoom !== undefined && { maxzoom: elevation.maxzoom }),
-		...(elevation.bounds && { bounds: elevation.bounds }),
+		...boundsField(elevation),
 		...(elevation.attribution && { attribution: normalizeAttribution(elevation.attribution) }),
 	};
 }

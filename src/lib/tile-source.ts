@@ -46,7 +46,7 @@ export function inlinedFields(tj: TileJSONSpecification & { tile_size?: number }
 		...(tj.tiles && { tiles: tj.tiles }),
 		...(tj.minzoom !== undefined && { minzoom: tj.minzoom }),
 		...(tj.maxzoom !== undefined && { maxzoom: tj.maxzoom }),
-		...(tj.bounds && { bounds: tj.bounds }),
+		...boundsField(tj),
 		...(tj.attribution && { attribution: normalizeAttribution(tj.attribution) }),
 		// Only declare tileSize when the document states one (see the tile_size fix).
 		...(tj.tile_size !== undefined && { tileSize: tj.tile_size }),
@@ -55,6 +55,14 @@ export function inlinedFields(tj: TileJSONSpecification & { tile_size?: number }
 			Array.isArray(tj.vector_layers) &&
 			tj.vector_layers.length > 0 && { vector_layers: tj.vector_layers }),
 	};
+}
+
+/**
+ * The `bounds` of a TileJSON, unless they cross the antimeridian (west greater than east). MapLibre
+ * would match no tile against those and draw nothing. Without bounds it asks for tiles everywhere.
+ */
+export function boundsField(tj: TileJSONSpecification): { bounds?: [number, number, number, number] } {
+	return tj.bounds && tj.bounds[0] <= tj.bounds[2] ? { bounds: tj.bounds } : {};
 }
 
 /**

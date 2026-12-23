@@ -1,8 +1,8 @@
 import type { StyleSpecification, TileJSONSpecification, TileJSONSpecificationVector } from '../types/index.js';
-import { assertTileJSONSpecification } from '../types/index.js';
+import { assertUsableTileJSON } from '../types/index.js';
 import type { OsmUrlsOptions } from '../options/index.js';
 import { DEFAULT_BASE, DEFAULT_FONT_REGULAR, resolveOsmUrls, checkKeys } from '../options/index.js';
-import { resolveTileJSONTiles, vectorEncoding } from '../lib/index.js';
+import { boundsField, resolveTileJSONTiles, vectorEncoding } from '../lib/index.js';
 
 /** Options for {@link inspectorStyle}. The same `urls` shape as `osm()`, minus what this never reads. */
 export type InspectorStyleOptions = {
@@ -54,7 +54,7 @@ function stringToHue(s: string): number {
 export function inspectorStyle(tileJSON: TileJSONSpecification, options?: InspectorStyleOptions): StyleSpecification {
 	checkKeys(options, { urls: true }, 'inspectorStyle');
 	checkKeys(options?.urls, { base: true, glyphsPattern: true }, 'inspectorStyle.urls');
-	assertTileJSONSpecification(tileJSON);
+	assertUsableTileJSON(tileJSON);
 
 	if (!isVectorTileJSON(tileJSON)) {
 		throw new Error(
@@ -73,7 +73,7 @@ export function inspectorStyle(tileJSON: TileJSONSpecification, options?: Inspec
 	};
 	if (tileJSON.minzoom !== undefined) sourceSpec['minzoom'] = tileJSON.minzoom;
 	if (tileJSON.maxzoom !== undefined) sourceSpec['maxzoom'] = tileJSON.maxzoom;
-	if (tileJSON.bounds) sourceSpec['bounds'] = tileJSON.bounds;
+	Object.assign(sourceSpec, boundsField(tileJSON));
 	if (tileJSON.attribution) sourceSpec['attribution'] = tileJSON.attribution;
 	const encoding = vectorEncoding(tileJSON);
 	if (encoding) sourceSpec['encoding'] = encoding;

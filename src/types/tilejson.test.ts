@@ -123,9 +123,8 @@ describe('assertTileJSONSpecification / isTileJSONSpecification', () => {
 			);
 		});
 
-		// Checked shallowly on purpose: `guessStyle` runs this over every document it downloads, and
-		// requiring the full VectorLayer structure would reject real tilesets that omit `fields` —
-		// turning a working style into a blank one. `assertVectorLayers` is there for the full check.
+		// Checked shallowly on purpose: requiring the full VectorLayer structure would reject real tilesets
+		// that omit `fields`.
 		it('accepts a layer with only an id, which is all the library reads', () => {
 			expect(isTileJSONSpecification({ tiles: ['x'], vector_layers: [{ id: 'water' }] })).toBe(true);
 		});

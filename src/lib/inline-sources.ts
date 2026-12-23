@@ -1,6 +1,6 @@
 import { checkKeys } from '../options/index.js';
 import type { FetchLike } from '../options/index.js';
-import { assertTileJSONSpecification } from '../types/index.js';
+import { assertUsableTileJSON } from '../types/index.js';
 import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 import { loadTileSource } from './load-tile-source.js';
 import { demEncoding, inlinedFields } from './tile-source.js';
@@ -106,7 +106,7 @@ function assertUsableAs(tj: TileJSONSpecification, type: unknown, id: string, ur
 	const where = `inlineSources: source "${id}" (${url})`;
 
 	try {
-		assertTileJSONSpecification(tj);
+		assertUsableTileJSON(tj);
 	} catch (cause) {
 		const detail = cause instanceof Error ? cause.message : String(cause);
 		throw new Error(`${where} did not return a valid TileJSON — ${detail}`, { cause });
@@ -116,7 +116,7 @@ function assertUsableAs(tj: TileJSONSpecification, type: unknown, id: string, ur
 	const wantsVector = WANTS_VECTOR[type];
 	if (wantsVector === undefined) return;
 
-	// Shallow on purpose, matching `assertTileJSONSpecification`: the question here is only which
+	// Shallow on purpose, matching `assertUsableTileJSON`: the question here is only which
 	// kind of tileset this is, not whether every layer is fully described.
 	const isVector = Array.isArray((tj as { vector_layers?: unknown }).vector_layers);
 	if (isVector === wantsVector) return;

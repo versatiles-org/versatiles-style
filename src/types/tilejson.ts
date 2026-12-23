@@ -38,6 +38,9 @@ export type TileJSONSpecification = TileJSONSpecificationRaster | TileJSONSpecif
  * Validate an object against the TileJSON specification, throwing a descriptive error naming the
  * offending field if it does not conform.
  *
+ * This is the strict check, for a tool that ingests tilesets. The style builders accept more, see
+ * `assertUsableTileJSON`.
+ *
  * Use {@link isTileJSONSpecification} when you want a boolean instead. These were one function
  * whose `spec is T` signature promised a predicate but which threw for every invalid input, so
  * `if (isTileJSONSpecification(x))` blew up rather than branching.
@@ -177,11 +180,8 @@ export function assertTileJSONSpecification(spec: unknown): asserts spec is Tile
 	// `{ tiles: ['x'], vector_layers: 'nope' }` narrowed to `TileJSONSpecificationVector` and the first
 	// `.vector_layers.filter(...)` downstream threw a TypeError instead.
 	//
-	// Checked shallowly, on purpose. `fields` is required by TileJSON 3.0.0 but real tilesets omit it,
-	// and `guessStyle` runs this over every document it downloads — full conformance here would turn a
-	// working style into a blank one for a tileset whose only sin is a missing `fields`. What the
-	// library actually reads is the `id` of each layer, so that is what is required. A caller who wants
-	// the whole structure checked has `assertVectorLayers`.
+	// Checked shallowly, on purpose. `fields` is required by TileJSON 3.0.0 but real tilesets omit it.
+	// What the library actually reads is the `id` of each layer, so that is what is required.
 	if (obj.vector_layers != null) {
 		const layers = obj.vector_layers;
 		const shaped =
@@ -193,6 +193,41 @@ export function assertTileJSONSpecification(spec: unknown): asserts spec is Tile
 			);
 		}
 	}
+}
+
+/**
+ * Check only what this library reads from a TileJSON, throwing an error that names the offending field.
+ *
+ * For documents a style is built from, where {@link assertTileJSONSpecification} is too strict: other
+ * tile servers publish TileJSON 2.x, bounds that cross the antimeridian (west greater than east) or
+ * miss ±180 by a rounding error, and a fractional zoom in `center`. None of that keeps the tiles from
+ * being drawn.
+ */
+export function assertUsableTileJSON(spec: unknown): asserts spec is TileJSONSpecification {
+	if (typeof spec !== 'object' || spec === null) fail(`spec must be an object, but got ${typeof spec}`);
+	const obj = spec as Record<string, unknown>;
+
+	const { tiles, attribution, bounds, minzoom, maxzoom, scheme, vector_layers: layers } = obj;
+	if (!Array.isArray(tiles) || tiles.length === 0 || tiles.some((url) => typeof url !== 'string')) {
+		fail('spec.tiles must be a non-empty array of strings');
+	}
+	if (attribution != null && typeof attribution !== 'string') fail('spec.attribution must be a string if present');
+	if (bounds != null && !(Array.isArray(bounds) && bounds.length === 4 && bounds.every(Number.isFinite))) {
+		fail('spec.bounds must be an array of four numbers if present');
+	}
+	if (minzoom != null && !isZoom(minzoom)) fail('spec.minzoom must be a non-negative integer if present');
+	if (maxzoom != null && !isZoom(maxzoom)) fail('spec.maxzoom must be a non-negative integer if present');
+	if (minzoom != null && maxzoom != null && (minzoom as number) > (maxzoom as number)) {
+		fail('spec.minzoom must not be greater than spec.maxzoom');
+	}
+	if (scheme != null && scheme !== 'xyz' && scheme !== 'tms') fail('spec.scheme must be "tms" or "xyz" if present');
+	if (layers != null && !(Array.isArray(layers) && layers.every((layer) => typeof layer?.id === 'string'))) {
+		fail('spec.vector_layers must be an array of objects each with a string id if present');
+	}
+}
+
+function fail(message: string): never {
+	throw new Error(`TileJSON validation: ${message}`);
 }
 
 /** A zoom level: a non-negative integer. */
