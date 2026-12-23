@@ -215,6 +215,7 @@ jobs:
     permissions:
       contents: write # edits the release notes
     steps:
-      - uses: versatiles-org/.github/actions/thank-partners@main
+      # Pinned, because the job can write to the repository. To update, take the latest commit that changed the action.
+      - uses: versatiles-org/.github/actions/thank-partners@79575507f111b22f54c5968d2418e95e63b3ba98
         with:
           tag: ${{ github.ref_name }}
