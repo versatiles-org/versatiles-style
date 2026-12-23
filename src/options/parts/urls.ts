@@ -98,10 +98,6 @@ function resolveDefaultBase(): string {
 
 export const DEFAULT_BASE = resolveDefaultBase();
 
-export function resolveBase(base?: string): string {
-	return base ?? DEFAULT_BASE;
-}
-
 /**
  * Whether a URL has a scheme other than `http(s)`, such as `pmtiles://`, which belongs to a protocol
  * registered with `maplibregl.addProtocol()`. `inlineSources` draws the same line.

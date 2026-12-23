@@ -9,4 +9,3 @@ export {
 	isRasterTileJSONSpecification,
 } from './tilejson.js';
 export type { VectorLayer } from './vector-layer.js';
-export { assertVectorLayer, isVectorLayer, assertVectorLayers, isVectorLayers } from './vector-layer.js';

@@ -1,23 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-	DEFAULT_BASE,
-	resolveBase,
-	resolveOsmUrls,
-	resolveSatelliteUrls,
-	convertSatelliteUrlsToOsmUrls,
-} from './urls.js';
+import { DEFAULT_BASE, resolveOsmUrls, resolveSatelliteUrls, convertSatelliteUrlsToOsmUrls } from './urls.js';
 
 // Dedicated coverage for the URL resolver (previously only ~55%, exercised incidentally via osm()/
 // satellite()). In a non-browser environment DEFAULT_BASE is the versatiles CDN.
 
-describe('resolveBase', () => {
-	it('falls back to DEFAULT_BASE (the versatiles CDN in node)', () => {
+describe('DEFAULT_BASE', () => {
+	it('is the versatiles CDN in node', () => {
 		expect(DEFAULT_BASE).toBe('https://tiles.versatiles.org');
-		expect(resolveBase()).toBe(DEFAULT_BASE);
-	});
-
-	it('returns an explicit base verbatim', () => {
-		expect(resolveBase('https://cdn.example')).toBe('https://cdn.example');
 	});
 });
 
