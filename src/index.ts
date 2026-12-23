@@ -176,6 +176,9 @@ export {
 // language" — the question a font *picker* asks, which is editor work. Nothing in the style-building
 // path uses them, so a page that loads the CDN bundle would carry 4 KB it never calls.
 
+export { fetchFontFaces, fontCovers, fontScripts, languageScript, textScripts, FONT_SCRIPTS } from './fonts/index.js';
+export type { FontFaceInfo } from './fonts/index.js';
+
 // ── Random colours ────────────────────────────────────────────────────────────
 //
 // npm only, for the same reason as the helpers above: picking a colour is authoring work, not
@@ -192,6 +195,3 @@ export { randomColor } from './color/index.js';
 // `fnord` is dark without the `-dark` suffix.
 
 export { isDarkPalette } from './themes/index.js';
-
-export { fetchFontFaces, fontCovers, fontScripts, languageScript, textScripts, FONT_SCRIPTS } from './fonts/index.js';
-export type { FontFaceInfo } from './fonts/index.js';

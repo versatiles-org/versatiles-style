@@ -23,7 +23,7 @@
   - [`isDarkMode(): boolean`](#isdarkmode-boolean)
   - [`labelLanguage(language): string`](#labellanguagelanguage-string)
   - [`fetchTileJSON(url, options?): Promise<TileJSONSpecification>`](#fetchtilejsonurl-options-promisetilejsonspecification)
-  - [`clearTileSourceCache()`](#cleartilesourcecache-void)
+  - [`clearTileSourceCache(): void`](#cleartilesourcecache-void)
   - [`fetchFontFaces(urls?, options?): Promise<FontFaceInfo[] | undefined>`](#fetchfontfacesurls-options-promisefontfaceinfo--undefined)
     - [`fontCovers(face, language): boolean | undefined`](#fontcoversface-language-boolean--undefined)
     - [`fontScripts(face): string[]`, `languageScript(language): string | undefined`, `textScripts(text): string[]` and `FONT_SCRIPTS`](#fontscriptsface-string-languagescriptlanguage-string--undefined-textscriptstext-string-and-font_scripts)
@@ -1514,7 +1514,8 @@ Use it when the style must stand on its own:
 
 It is also the only place that can set the two source properties MapLibre cannot infer from a
 TileJSON: raster `tileSize` (from `tile_size`) and raster-dem `encoding` (from `tile_schema`).
-An `encoding` you set explicitly is preserved.
+The `encoding` the TileJSON states wins over the source's own, because the builders write `terrarium` on
+every elevation source. The source's own stands only where the TileJSON states none.
 
 ```ts
 import { osm, inlineSources } from '@versatiles/style';

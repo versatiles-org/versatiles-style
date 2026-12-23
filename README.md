@@ -228,7 +228,7 @@ import { omt } from '@versatiles/style/omt';
 const omtStyle = await guessStyle(tileJSON, { schemas: [omt] });
 ```
 
-- `guessSchema(tileJSON)` - recognise a vector tileset's schema (`'shortbread' | 'openmaptiles' | 'protomaps' | 'mapbox'`) from its TileJSON object, synchronously and without I/O. It reads only `vector_layers`, and scores every schema so a caller can see why. [Documentation](https://versatiles.org/versatiles-style/functions/_versatiles_style.guessSchema.html)
+- `guessSchema(tileJSON)` - recognise a vector tileset's schema (`'shortbread' | 'openmaptiles' | 'protomaps' | 'mapbox' | 'landcover'`) from its TileJSON object, synchronously and without I/O. It reads only `vector_layers`, and scores every schema so a caller can see why. [Documentation](https://versatiles.org/versatiles-style/functions/_versatiles_style.guessSchema.html)
 
 ```javascript
 import { guessSchema } from '@versatiles/style';
