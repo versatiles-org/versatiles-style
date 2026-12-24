@@ -1,3 +1,4 @@
+import { type FeatureLayerName, providesFeature } from './feature-tilesets.js';
 import { checkKeys } from './keys.js';
 import { resolveUrl } from './resolve-url.js';
 import type { TileJSONSpecification } from '../../types/index.js';
@@ -47,52 +48,20 @@ export type ResolvedSatelliteUrls = Omit<ResolvedOsmUrls, 'landcover'> & {
 	satellite: TileSource;
 };
 
-type VectorLayerEntry = { id?: unknown; fields?: unknown; maxzoom?: number };
-
-function vectorLayersOf(tileJSON: TileJSONSpecification): VectorLayerEntry[] {
-	const layers = (tileJSON as { vector_layers?: unknown }).vector_layers;
-	return Array.isArray(layers) ? (layers as VectorLayerEntry[]) : [];
+/** Where a feature comes from: what the caller says, else `osm` if its TileJSON has it merged in, else `fallback`. */
+function resolveFeatureSource(
+	base: string,
+	value: TileSource | undefined,
+	osm: TileSource,
+	name: FeatureLayerName,
+	fallback: string
+): TileSource {
+	const merged = value === undefined && typeof osm === 'object' && providesFeature(osm, name);
+	return merged ? osm : resolveTileSource(base, value, fallback);
 }
 
-/**
- * A tileset's land cover layer: `landcover`, with a `kind`. OpenMapTiles and Mapbox have a `landcover`
- * with a `class`, which isn't this, and Protomaps one with a `kind`, which `isMergedLandcover` and
- * `osm.supportsLandcover` tell apart by the layers around it.
- */
-export function landcoverLayerOf(tileJSON: TileJSONSpecification): VectorLayerEntry | undefined {
-	return vectorLayersOf(tileJSON).find(
-		({ id, fields }) => id === 'landcover' && fields !== null && typeof fields === 'object' && 'kind' in fields
-	);
-}
-
-/** Whether a tileset is the land cover on its own: its only layer. */
-export function isLandcoverTileset(tileJSON: TileJSONSpecification): boolean {
-	return landcoverLayerOf(tileJSON) !== undefined && vectorLayersOf(tileJSON).length === 1;
-}
-
-/** Whether a tileset is Shortbread with the land cover merged in. Protomaps has no `land` layer. */
-export function isMergedLandcover(tileJSON: TileJSONSpecification): boolean {
-	return landcoverLayerOf(tileJSON) !== undefined && vectorLayersOf(tileJSON).some(({ id }) => id === 'land');
-}
-
-/** A tileset's contour lines: a layer `contours` with the height as `ele`, as `dem_contour` writes it. */
-export function contoursLayerOf(tileJSON: TileJSONSpecification): VectorLayerEntry | undefined {
-	return vectorLayersOf(tileJSON).find(
-		({ id, fields }) => id === 'contours' && fields !== null && typeof fields === 'object' && 'ele' in fields
-	);
-}
-
-/** Whether a tileset can back `features.contours`: the contour lines alone, or Shortbread with them merged in. */
-export function hasContours(tileJSON: TileJSONSpecification): boolean {
-	const layers = vectorLayersOf(tileJSON);
-	return contoursLayerOf(tileJSON) !== undefined && (layers.length === 1 || layers.some(({ id }) => id === 'land'));
-}
-
-/** `urls.contours`, or `osm` if its TileJSON says the lines are merged in. */
-function resolveContoursSource(base: string, contours: TileSource | undefined, osm: TileSource): TileSource {
-	const merged = contours === undefined && typeof osm === 'object' && hasContours(osm);
-	return merged ? osm : resolveTileSource(base, contours, '/tiles/contour-vector/tiles.json');
-}
+const resolveContoursSource = (base: string, value: TileSource | undefined, osm: TileSource): TileSource =>
+	resolveFeatureSource(base, value, osm, 'contours', '/tiles/contour-vector/tiles.json');
 
 /** Host that serves the default `/tiles/...` and `/assets/...` paths. */
 const VERSATILES_HOST = 'https://tiles.versatiles.org';
@@ -154,10 +123,9 @@ export function resolveOsmUrls(urls?: OsmUrlsOptions, path = 'urls'): ResolvedOs
 	);
 	const base = urls?.base ?? DEFAULT_BASE;
 	const osm = resolveTileSource(base, urls?.osm, '/tiles/osm-vector/tiles.json');
-	const merged = urls?.landcover === undefined && typeof osm === 'object' && isMergedLandcover(osm);
 	return {
 		osm,
-		landcover: merged ? osm : resolveTileSource(base, urls?.landcover, '/tiles/landcover-vector/tiles.json'),
+		landcover: resolveFeatureSource(base, urls?.landcover, osm, 'landcover', '/tiles/landcover-vector/tiles.json'),
 		contours: resolveContoursSource(base, urls?.contours, osm),
 		elevation: resolveTileSource(base, urls?.elevation, '/tiles/elevation-raster/tiles.json'),
 		glyphsPattern: resolveUrl(base, urls?.glyphsPattern ?? '/assets/glyphs/{fontstack}/{range}.pbf'),

@@ -1,6 +1,6 @@
 import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 import type { OsmOptions } from '../options/index.js';
-import { colorOptionsKeys, hasContours, isLandcoverTileset, isMergedLandcover, resolveOsm } from '../options/index.js';
+import { colorOptionsKeys, providesFeature, resolveOsm } from '../options/index.js';
 import {
 	buildContext,
 	buildStyleLayers,
@@ -16,10 +16,6 @@ import { getLanguages } from '../lib/index.js';
 import type { SchemaDescriptor } from './schema-builder.js';
 
 const SOURCE_NAME = 'versatiles-shortbread';
-
-function supportsLandcover(tileJSON: TileJSONSpecification): boolean {
-	return isLandcoverTileset(tileJSON) || isMergedLandcover(tileJSON);
-}
 
 // ── Main osm() function ───────────────────────────────────────────────────────
 
@@ -85,16 +81,16 @@ export const osm = Object.assign(osmFn, {
 	languages: getLanguages,
 
 	/**
-	 * Whether a tileset can back `features.landcover`: it is the land cover on its own, for
-	 * `urls.landcover`, or Shortbread with the land cover merged in, for `urls.osm`.
+	 * Whether a tileset can back `features.landcover`: it has the land cover on its own or with other
+	 * features, for `urls.landcover`, or merged into Shortbread, for `urls.osm`.
 	 */
-	supportsLandcover,
+	supportsLandcover: (tileJSON: TileJSONSpecification): boolean => providesFeature(tileJSON, 'landcover'),
 
 	/**
-	 * Whether a tileset can back `features.contours`: it is the contour lines on their own, for
-	 * `urls.contours`, or Shortbread with them merged in, for `urls.osm`.
+	 * Whether a tileset can back `features.contours`: it has the contour lines on their own or with other
+	 * features, for `urls.contours`, or merged into Shortbread, for `urls.osm`.
 	 */
-	supportsContours: hasContours,
+	supportsContours: (tileJSON: TileJSONSpecification): boolean => providesFeature(tileJSON, 'contours'),
 
 	/** Stable layer IDs for use as MapLibre `beforeId`. */
 	slots: SLOT_IDS,
@@ -108,7 +104,7 @@ export const osm = Object.assign(osmFn, {
 		// A tileset with the land cover merged in gets it drawn. Inlined, because the land cover's last zoom
 		// is in the document, which a style that only references it can't read.
 		build: (source, urls, tileJSON) =>
-			tileJSON && isMergedLandcover(tileJSON)
+			tileJSON && providesFeature(tileJSON, 'landcover')
 				? osmFn({ features: { landcover: true }, urls: { ...urls, osm: tileJSON } })
 				: osmFn({ urls: { ...urls, osm: source } }),
 	} satisfies SchemaDescriptor,

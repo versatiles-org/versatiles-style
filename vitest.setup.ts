@@ -27,7 +27,11 @@ function cannedTileJSON(url: string): Record<string, unknown> {
 		return { ...CANNED_TILEJSON, maxzoom: 10, vector_layers: [{ id: 'landcover', fields: { kind: 'String' } }] };
 	}
 	if (url.includes('/contour-vector/')) {
-		return { ...CANNED_TILEJSON, maxzoom: 13, vector_layers: [{ id: 'contours', fields: { ele: 'Number' } }] };
+		return {
+			...CANNED_TILEJSON,
+			maxzoom: 13,
+			vector_layers: [{ id: 'contours', fields: { ele: 'Number', level: 'Number' } }],
+		};
 	}
 	return CANNED_TILEJSON;
 }

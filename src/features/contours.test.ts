@@ -10,7 +10,7 @@ function tileJSON(layers: { id: string; maxzoom?: number }[], maxzoom?: number):
 		tilejson: '3.0.0',
 		tiles: ['https://example.com/x/{z}/{x}/{y}'],
 		...(maxzoom !== undefined && { maxzoom }),
-		vector_layers: layers.map((layer) => ({ fields: { kind: 'String', ele: 'Number' }, ...layer })),
+		vector_layers: layers.map((layer) => ({ fields: { kind: 'String', ele: 'Number', level: 'Number' }, ...layer })),
 	} as TileJSONSpecification;
 }
 const alone = (maxzoom?: number) => tileJSON([{ id: 'contours', maxzoom }], maxzoom);
@@ -113,6 +113,21 @@ describe('features.contours', () => {
 			const style = await inlineSources(build());
 			expect(style.sources['versatiles-contours']).toMatchObject({ maxzoom: 13, tiles: [expect.any(String)] });
 		});
+	});
+
+	it('shares a tileset without a base map with the land cover, each ending at its own last zoom', () => {
+		const features = tileJSON(
+			[
+				{ id: 'landcover', maxzoom: 10 },
+				{ id: 'contours', maxzoom: 12 },
+			],
+			12
+		);
+		expect(osm.supportsContours(features)).toBe(true);
+		expect(osm.supportsLandcover(features)).toBe(true);
+		const style = build({ features: { landcover: true }, urls: { contours: features, landcover: features } });
+		expect(style.sources['versatiles-contours']).toMatchObject({ tiles: features.tiles, maxzoom: 12 });
+		expect(style.sources['versatiles-landcover']).toMatchObject({ tiles: features.tiles, maxzoom: 10 });
 	});
 
 	describe("merged into OSM's source", () => {

@@ -1,5 +1,4 @@
-import type { TileJSONSpecification } from '../types/index.js';
-import type { TileSource } from '../options/index.js';
+import { type FeatureLayerName, layerMaxzoomOf, type TileSource } from '../options/index.js';
 
 // Data drawn with OSM that comes either as a source of its own or merged into OSM's tiles, as one more
 // layer. The difference is what happens above its last zoom. MapLibre overzooms a whole source, not a
@@ -27,12 +26,12 @@ function sameSource(a: TileSource, b: TileSource): boolean {
 export function ownLayerOf(
 	source: TileSource,
 	osm: { id: string; source: TileSource } | undefined,
-	layerOf: (tileJSON: TileJSONSpecification) => { maxzoom?: number } | undefined,
+	layer: FeatureLayerName,
 	id: string,
 	defaultMaxzoom: number
 ): OwnLayer {
 	const tileJSON = typeof source === 'object' ? source : undefined;
-	const layerMaxzoom = tileJSON && layerOf(tileJSON)?.maxzoom;
+	const layerMaxzoom = tileJSON && layerMaxzoomOf(tileJSON, layer);
 	if (osm && sameSource(source, osm.source)) {
 		const overzooms = layerMaxzoom !== undefined && layerMaxzoom >= (tileJSON?.maxzoom ?? Infinity);
 		return { id: osm.id, ...(!overzooms && { endsAt: layerMaxzoom ?? defaultMaxzoom }) };

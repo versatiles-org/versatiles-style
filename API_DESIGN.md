@@ -668,16 +668,24 @@ in one of two ways:
 - **A source of its own** (the default): `urls.landcover`. MapLibre overzooms it past its last zoom, so it
   shows at every zoom: opaque up to z12, and fading to 25 % by z14. A `{z}` template is assumed to end at
   z10, or at what its TileJSON's `landcover` layer states if it is an object.
-- **Merged into OSM's source**: pass `urls.osm` a TileJSON that has both a `land` and a `landcover` layer,
-  or the same URL as `urls.osm` and `urls.landcover`. Only one source is loaded, but MapLibre can't
+- **Merged into OSM's source**: pass `urls.osm` a TileJSON that provides the land cover (see below), or the
+  same URL as `urls.osm` and `urls.landcover`. Only one source is loaded, but MapLibre can't
   overzoom one layer of it, so the land cover ends with its data: opaque up to its last zoom, gone one
   zoom later, and land OSM doesn't map shows the background above that. The last zoom is the `maxzoom` of
   the `landcover` layer in `vector_layers`, and z10 when only a URL is given, so pass the TileJSON if
   yours ends elsewhere. A layer reaching the source's last zoom overzooms like a source of its own.
 
-`osm.supportsLandcover(tileJSON)` tells whether a tileset can back `features.landcover`: it is the land
-cover on its own (a single `landcover` layer with a `kind`), for `urls.landcover`, or Shortbread with it
-merged in, for `urls.osm`. Plain Shortbread and missing metadata count as `false`.
+`osm.supportsLandcover(tileJSON)` tells whether a tileset can back `features.landcover`: it has the land
+cover on its own or with other features, for `urls.landcover`, or merged into Shortbread, for `urls.osm`.
+Plain Shortbread and missing metadata count as `false`. The rule is the same for every feature and comes from
+the [feature tileset spec](https://docs.versatiles.org/compendium/specification_feature_tilesets#detecting-a-feature):
+
+- `vector_layers` has the feature's layer with all its required fields: `landcover` with `kind`, or
+  `contours` with `ele` and `level`; and
+- `tile_schema` is the feature's own (`versatiles/landcover@1.x`, `versatiles/contours@1.x`) or Shortbread's.
+  If it is `other` or missing, the tileset needs Shortbread's `land` layer, or no layers but features.
+
+A source you name in `urls.landcover` or `urls.contours` is used as it is, without this check.
 
 `inlineSources` rejects when a source can't be fetched, so a server without the land cover needs
 `features.landcover: false`, or a `urls.landcover` that points elsewhere.
@@ -690,7 +698,7 @@ heights take the font and size scale of river names (`text.water.rivers`), but a
 
 The tiles need a layer `contours` with the height as `ele` and `level` 1 on major lines, as `dem_contour` of
 versatiles-rs writes it. Like the land cover it is a source of its own, `urls.contours`, or merged into OSM's:
-pass `urls.osm` a TileJSON that has both a `land` and a `contours` layer, or the same URL twice. Merged lines
+pass `urls.osm` a TileJSON that provides them, or the same URL twice. Merged lines
 fade out within one zoom after the last zoom of their layer, z13 if only a URL is given, unless that is the
 source's last zoom too. `osm.supportsContours(tileJSON)` tells whether a tileset has them either way.
 

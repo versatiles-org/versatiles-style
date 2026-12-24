@@ -1,7 +1,7 @@
 import { Color } from '../color/index.js';
 import { applyText } from '../dsl/index.js';
 import { buildSourceDescriptor } from '../lib/index.js';
-import { contoursLayerOf, type ResolvedContours, type ResolvedText, type TileSource } from '../options/index.js';
+import type { ResolvedContours, ResolvedText, TileSource } from '../options/index.js';
 import type { MaplibreLayer, StyleSpecification } from '../types/index.js';
 import { groundEndIndex } from './hillshade.js';
 import { ownLayerOf } from './own-layer.js';
@@ -11,6 +11,7 @@ import { ownLayerOf } from './own-layer.js';
 // happens above its last zoom.
 
 const SOURCE_NAME = 'versatiles-contours';
+const SOURCE_LAYER = 'contours';
 /** The last zoom where no TileJSON says otherwise: contour-vector ends there. */
 const DEFAULT_MAXZOOM = 13;
 /** Below this the tiles only have lines 1000 m apart, which clot in the mountains. */
@@ -39,7 +40,7 @@ export type ContoursPlacement = {
  */
 export function addContours(style: StyleSpecification, placement: ContoursPlacement): void {
 	const { options, color, halo, text, source, osm, labelSlot, strength = 1 } = placement;
-	const { id, extra, endsAt } = ownLayerOf(source, osm, contoursLayerOf, SOURCE_NAME, DEFAULT_MAXZOOM);
+	const { id, extra, endsAt } = ownLayerOf(source, osm, SOURCE_LAYER, SOURCE_NAME, DEFAULT_MAXZOOM);
 	if (endsAt !== undefined && endsAt <= APPEAR) return;
 	if (extra) {
 		style.sources[id] = buildSourceDescriptor('vector', source, extra) as StyleSpecification['sources'][string];
@@ -51,7 +52,7 @@ export function addContours(style: StyleSpecification, placement: ContoursPlacem
 		...['interpolate', ['linear'], ['zoom'], APPEAR, 0, APPEAR + 1, value],
 		...(endsAt !== undefined ? [...(endsAt > APPEAR + 1 ? [endsAt, value] : []), endsAt + 1, 0] : []),
 	];
-	const base = { source: id, 'source-layer': 'contours', minzoom: APPEAR };
+	const base = { source: id, 'source-layer': SOURCE_LAYER, minzoom: APPEAR };
 	const css = Color.parse(color).asString();
 
 	const line = {

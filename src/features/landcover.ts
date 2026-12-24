@@ -1,5 +1,5 @@
 import type { StyleSpecification } from '../types/index.js';
-import { landcoverLayerOf, type TileSource } from '../options/index.js';
+import type { TileSource } from '../options/index.js';
 import { buildSourceDescriptor, scaleValue } from '../lib/index.js';
 import { ownLayerOf } from './own-layer.js';
 
@@ -50,7 +50,7 @@ export type LandcoverPlacement = {
 
 export function addLandcover(style: StyleSpecification, placement: LandcoverPlacement): void {
 	const { kinds, beforeId, source, osm } = placement;
-	const { id, extra, endsAt } = ownLayerOf(source, osm, landcoverLayerOf, SOURCE_NAME, DEFAULT_MAXZOOM);
+	const { id, extra, endsAt } = ownLayerOf(source, osm, SOURCE_LAYER, SOURCE_NAME, DEFAULT_MAXZOOM);
 
 	const fills = style.layers.flatMap((layer) => {
 		const layerKinds = kinds.get(layer.id);

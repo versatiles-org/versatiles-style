@@ -15,6 +15,7 @@
  */
 
 export * from './colors.js';
+export * from './feature-tilesets.js';
 export * from './features-contours.js';
 export * from './features-hillshade.js';
 export * from './features-terrain.js';
