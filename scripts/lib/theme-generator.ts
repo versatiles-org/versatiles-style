@@ -238,7 +238,7 @@ export function oklabDistance(a: string, b: string): number {
 
 function groupOf(key: string): Group {
 	if (key.startsWith('label')) return 'label';
-	if (/^(road|transit|boundary)/.test(key)) return 'line';
+	if (/^(road|transit|boundary|contour)/.test(key)) return 'line';
 	return 'fill';
 }
 

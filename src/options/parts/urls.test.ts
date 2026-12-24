@@ -15,6 +15,7 @@ describe('resolveOsmUrls', () => {
 		expect(resolveOsmUrls()).toStrictEqual({
 			osm: 'https://tiles.versatiles.org/tiles/osm-vector/tiles.json',
 			landcover: 'https://tiles.versatiles.org/tiles/landcover-vector/tiles.json',
+			contours: 'https://tiles.versatiles.org/tiles/contour-vector/tiles.json',
 			elevation: 'https://tiles.versatiles.org/tiles/elevation-raster/tiles.json',
 			glyphsPattern: 'https://tiles.versatiles.org/assets/glyphs/{fontstack}/{range}.pbf',
 			sprite: [{ id: 'base', url: 'https://tiles.versatiles.org/assets/sprites/base' }],
@@ -48,7 +49,14 @@ describe('resolveSatelliteUrls', () => {
 		const r = resolveSatelliteUrls();
 		expect(r.satellite).toBe('https://tiles.versatiles.org/tiles/satellite-raster/tiles.json');
 		expect(r.osm).toBe('https://tiles.versatiles.org/tiles/osm-vector/tiles.json');
-		expect(Object.keys(r).sort()).toStrictEqual(['elevation', 'glyphsPattern', 'osm', 'satellite', 'sprite']);
+		expect(Object.keys(r).sort()).toStrictEqual([
+			'contours',
+			'elevation',
+			'glyphsPattern',
+			'osm',
+			'satellite',
+			'sprite',
+		]);
 	});
 
 	it('resolves the satellite URL against a custom base', () => {

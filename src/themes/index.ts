@@ -47,7 +47,7 @@ export const PALETTES: ReadonlyArray<Palette> = Object.freeze([
  * The colour table of a palette.
  *
  * `colorful` is the hand-written reference (`colorful.ts`); the other nine are derived from it and
- * stored in `tables.ts` as one string each — the 47 colours of `colorOptionsKeys`, in that order,
+ * stored in `tables.ts` as one string each — the 48 colours of `colorOptionsKeys`, in that order,
  * comma-separated and without their `#`. Writing them as objects cost 5.4 KB in the browser bundle for
  * nothing but the same 47 identifiers repeated nine times; this form is a tenth of that.
  *

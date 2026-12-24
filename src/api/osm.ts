@@ -1,6 +1,6 @@
 import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 import type { OsmOptions } from '../options/index.js';
-import { colorOptionsKeys, isLandcoverTileset, isMergedLandcover, resolveOsm } from '../options/index.js';
+import { colorOptionsKeys, hasContours, isLandcoverTileset, isMergedLandcover, resolveOsm } from '../options/index.js';
 import {
 	buildContext,
 	buildStyleLayers,
@@ -11,7 +11,7 @@ import {
 	LANDCOVER_KINDS,
 } from '../shortbread/index.js';
 import { PALETTES, getPaletteColors } from '../themes/index.js';
-import { addLandcover, buildVectorStyle } from '../features/index.js';
+import { addContours, addLandcover, buildVectorStyle } from '../features/index.js';
 import { getLanguages } from '../lib/index.js';
 import type { SchemaDescriptor } from './schema-builder.js';
 
@@ -27,13 +27,27 @@ function osmFn(options?: OsmOptions): StyleSpecification {
 	const resolved = resolveOsm(options);
 	const source = { id: SOURCE_NAME, tiles: resolved.urls.osm };
 	return buildVectorStyle(resolved, source, buildStyleLayers(buildContext(resolved)), (style) => {
-		if (!resolved.features.landcover) return;
-		addLandcover(style, {
-			kinds: LANDCOVER_KINDS,
-			beforeId: SLOT_IDS.belowFills,
-			source: resolved.urls.landcover,
-			osm: { id: SOURCE_NAME, source: resolved.urls.osm },
-		});
+		const { features, urls, colors, text } = resolved;
+		const osm = { id: SOURCE_NAME, source: urls.osm };
+		if (features.landcover) {
+			addLandcover(style, {
+				kinds: LANDCOVER_KINDS,
+				beforeId: SLOT_IDS.belowFills,
+				source: urls.landcover,
+				osm,
+			});
+		}
+		if (features.contours) {
+			addContours(style, {
+				options: features.contours,
+				color: features.contours.color ?? colors.contour,
+				halo: colors.labelHalo,
+				text,
+				source: urls.contours,
+				osm,
+				labelSlot: SLOT_IDS.belowSymbols,
+			});
+		}
 	});
 }
 
@@ -75,6 +89,12 @@ export const osm = Object.assign(osmFn, {
 	 * `urls.landcover`, or Shortbread with the land cover merged in, for `urls.osm`.
 	 */
 	supportsLandcover,
+
+	/**
+	 * Whether a tileset can back `features.contours`: it is the contour lines on their own, for
+	 * `urls.contours`, or Shortbread with them merged in, for `urls.osm`.
+	 */
+	supportsContours: hasContours,
 
 	/** Stable layer IDs for use as MapLibre `beforeId`. */
 	slots: SLOT_IDS,

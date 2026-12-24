@@ -47,12 +47,14 @@ describe('osm() knob: theme', () => {
 	});
 });
 
-// ── colors (every one of the 44 keys) ───────────────────────────────────────────
+// ── colors (every key) ───────────────────────────────────────────
 
 describe('osm() knob: colors', () => {
 	it.each(osm.colorKeys)('colors.%s is wired into the output', (key) => {
-		const base = JSON.stringify(build().layers);
-		const overridden = JSON.stringify(build({ colors: { [key]: '#abcdef' } }).layers);
+		// `contour` is drawn by an optional feature only
+		const features = { contours: true };
+		const base = JSON.stringify(build({ features }).layers);
+		const overridden = JSON.stringify(build({ features, colors: { [key]: '#abcdef' } }).layers);
 		expect(overridden).not.toBe(base);
 	});
 
@@ -762,9 +764,9 @@ describe('osm() static properties', () => {
 		]);
 	});
 
-	it('osm.colorKeys has 47 unique keys', () => {
-		expect(osm.colorKeys).toHaveLength(47);
-		expect(new Set(osm.colorKeys).size).toBe(47);
+	it('osm.colorKeys has 48 unique keys', () => {
+		expect(osm.colorKeys).toHaveLength(48);
+		expect(new Set(osm.colorKeys).size).toBe(48);
 	});
 
 	it('osm.slots exposes the four stable beforeId anchors', () => {

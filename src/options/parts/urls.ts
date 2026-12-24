@@ -23,6 +23,8 @@ export type OsmUrlsOptions = {
 	 * tiles. A TileJSON in `osm` that carries the land cover says so itself, and needs no `landcover`.
 	 */
 	landcover?: TileSource;
+	/** The contour lines `features.contours` draws: a source of their own or `osm`'s, like `landcover`. */
+	contours?: TileSource;
 	elevation?: TileSource;
 	glyphsPattern?: string;
 	sprite?: SpriteEntries;
@@ -35,6 +37,7 @@ export type SatelliteUrlsOptions = Omit<OsmUrlsOptions, 'landcover'> & {
 export type ResolvedOsmUrls = {
 	osm: TileSource;
 	landcover: TileSource;
+	contours: TileSource;
 	elevation: TileSource;
 	glyphsPattern: string;
 	sprite: SpriteEntries;
@@ -70,6 +73,25 @@ export function isLandcoverTileset(tileJSON: TileJSONSpecification): boolean {
 /** Whether a tileset is Shortbread with the land cover merged in. Protomaps has no `land` layer. */
 export function isMergedLandcover(tileJSON: TileJSONSpecification): boolean {
 	return landcoverLayerOf(tileJSON) !== undefined && vectorLayersOf(tileJSON).some(({ id }) => id === 'land');
+}
+
+/** A tileset's contour lines: a layer `contours` with the height as `ele`, as `dem_contour` writes it. */
+export function contoursLayerOf(tileJSON: TileJSONSpecification): VectorLayerEntry | undefined {
+	return vectorLayersOf(tileJSON).find(
+		({ id, fields }) => id === 'contours' && fields !== null && typeof fields === 'object' && 'ele' in fields
+	);
+}
+
+/** Whether a tileset can back `features.contours`: the contour lines alone, or Shortbread with them merged in. */
+export function hasContours(tileJSON: TileJSONSpecification): boolean {
+	const layers = vectorLayersOf(tileJSON);
+	return contoursLayerOf(tileJSON) !== undefined && (layers.length === 1 || layers.some(({ id }) => id === 'land'));
+}
+
+/** `urls.contours`, or `osm` if its TileJSON says the lines are merged in. */
+function resolveContoursSource(base: string, contours: TileSource | undefined, osm: TileSource): TileSource {
+	const merged = contours === undefined && typeof osm === 'object' && hasContours(osm);
+	return merged ? osm : resolveTileSource(base, contours, '/tiles/contour-vector/tiles.json');
 }
 
 /** Host that serves the default `/tiles/...` and `/assets/...` paths. */
@@ -125,13 +147,18 @@ export function resolveTileSource(base: string, value: TileSource | undefined, f
 }
 
 export function resolveOsmUrls(urls?: OsmUrlsOptions, path = 'urls'): ResolvedOsmUrls {
-	checkKeys(urls, { base: true, osm: true, landcover: true, elevation: true, glyphsPattern: true, sprite: true }, path);
+	checkKeys(
+		urls,
+		{ base: true, osm: true, landcover: true, contours: true, elevation: true, glyphsPattern: true, sprite: true },
+		path
+	);
 	const base = urls?.base ?? DEFAULT_BASE;
 	const osm = resolveTileSource(base, urls?.osm, '/tiles/osm-vector/tiles.json');
 	const merged = urls?.landcover === undefined && typeof osm === 'object' && isMergedLandcover(osm);
 	return {
 		osm,
 		landcover: merged ? osm : resolveTileSource(base, urls?.landcover, '/tiles/landcover-vector/tiles.json'),
+		contours: resolveContoursSource(base, urls?.contours, osm),
 		elevation: resolveTileSource(base, urls?.elevation, '/tiles/elevation-raster/tiles.json'),
 		glyphsPattern: resolveUrl(base, urls?.glyphsPattern ?? '/assets/glyphs/{fontstack}/{range}.pbf'),
 		sprite: resolveSprite(base, urls?.sprite ?? [{ id: 'base', url: '/assets/sprites/base' }]),
@@ -139,11 +166,17 @@ export function resolveOsmUrls(urls?: OsmUrlsOptions, path = 'urls'): ResolvedOs
 }
 
 export function resolveSatelliteUrls(urls?: SatelliteUrlsOptions, path = 'urls'): ResolvedSatelliteUrls {
-	checkKeys(urls, { base: true, satellite: true, osm: true, elevation: true, glyphsPattern: true, sprite: true }, path);
+	checkKeys(
+		urls,
+		{ base: true, satellite: true, osm: true, contours: true, elevation: true, glyphsPattern: true, sprite: true },
+		path
+	);
 	const base = urls?.base ?? DEFAULT_BASE;
+	const osm = resolveTileSource(base, urls?.osm, '/tiles/osm-vector/tiles.json');
 	return {
 		satellite: resolveTileSource(base, urls?.satellite, '/tiles/satellite-raster/tiles.json'),
-		osm: resolveTileSource(base, urls?.osm, '/tiles/osm-vector/tiles.json'),
+		osm,
+		contours: resolveContoursSource(base, urls?.contours, osm),
 		elevation: resolveTileSource(base, urls?.elevation, '/tiles/elevation-raster/tiles.json'),
 		glyphsPattern: resolveUrl(base, urls?.glyphsPattern ?? '/assets/glyphs/{fontstack}/{range}.pbf'),
 		sprite: resolveSprite(base, urls?.sprite ?? [{ id: 'base', url: '/assets/sprites/base' }]),
@@ -155,6 +188,7 @@ export function convertSatelliteUrlsToOsmUrls(urls: undefined | SatelliteUrlsOpt
 	return {
 		base: urls.base,
 		osm: urls.osm,
+		contours: urls.contours,
 		elevation: urls.elevation,
 		glyphsPattern: urls.glyphsPattern,
 		sprite: urls.sprite,

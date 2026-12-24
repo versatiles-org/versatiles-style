@@ -14,7 +14,7 @@
  */
 export * from './build.js';
 export { buildLayers } from './assemble.js';
-export { textTopic } from './text.js';
+export { applyText, textTopic } from './text.js';
 export type { DataFloors } from './assemble.js';
 export { buildLayerContext } from './context.js';
 export type { LayerContext, ColorSet, ContextSeam } from './context.js';

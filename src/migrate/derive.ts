@@ -70,9 +70,13 @@ export function derive(
 	// ── 1. sources ──
 	const schemas = new Map<string, SchemaName>();
 	const landcoverSources = new Set<string>();
+	const contours = contourLayers(style);
+	const contourSources = new Set(contours.map((layer) => layer.source));
 	let vectorSources = 0;
 	for (const [id, source] of Object.entries(style.sources)) {
 		if (source.type !== 'vector' && source.type !== 'raster') continue;
+		// contour lines on their own: no schema to guess, and all they say is `features.contours`
+		if (contourSources.has(id) && drawsOnly(style, id, 'contours')) continue;
 		const guess =
 			source.type === 'vector' ? guessSchema(sourceTileJSON(style, id, tileJSONs[id])) : { type: 'raster' as const };
 		report.sources.push({ id, type: source.type, guess });
@@ -134,6 +138,10 @@ export function derive(
 	}
 
 	const common = deriveCommon(style, readings, schemas, fontNames, report);
+	if (contours.length > 0) {
+		contours.forEach((layer) => report.used.add(layer.id));
+		common.features.contours = contours.some((layer) => layer.type === 'symbol') ? true : { labels: false };
+	}
 	const hasOverlay = [...readings.values()].some((r) => r.probe.kind === 'line' || r.probe.kind === 'symbol');
 
 	let guess: OptionsGuess;
@@ -141,7 +149,7 @@ export function derive(
 		const options: SatelliteOptions = {
 			raster: raster.options,
 			osmOverlay: false,
-			features: pick(common.features, ['terrain', 'hillshade']),
+			features: pick(common.features, ['terrain', 'hillshade', 'contours']),
 			...common.globals,
 		};
 		if (hasOverlay) {
@@ -227,6 +235,27 @@ function landcoverLayers(
 		const merged = schemas.get(layer.source) === 'shortbread' && layer['source-layer'] === 'landcover';
 		return own || merged ? [layer.id] : [];
 	});
+}
+
+type DataLayer = Extract<StyleSpecification['layers'][number], { source: string }>;
+
+/** The visible layers that draw contour lines from a `contours` source-layer, as `features.contours` does. */
+function contourLayers(style: StyleSpecification): DataLayer[] {
+	return style.layers.filter(
+		(layer): layer is DataLayer =>
+			'source' in layer &&
+			(layer.type === 'line' || layer.type === 'symbol') &&
+			layer['source-layer'] === 'contours' &&
+			layer.layout?.visibility !== 'none' &&
+			/\bele\b|\blevel\b/.test(JSON.stringify(layer))
+	);
+}
+
+/** Whether every layer that reads the source reads this one source-layer. */
+function drawsOnly(style: StyleSpecification, source: string, sourceLayer: string): boolean {
+	return style.layers.every(
+		(layer) => !('source' in layer) || layer.source !== source || layer['source-layer'] === sourceLayer
+	);
 }
 
 /** A probe read at its own zoom, or the nearest zoom the style draws it at, within three levels. */

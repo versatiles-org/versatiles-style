@@ -1,6 +1,6 @@
 import type { StyleSpecification } from '../types/index.js';
 import type { SatelliteOptions, ResolvedSatellite, TileSource, ResolvedSatelliteOverlay } from '../options/index.js';
-import { colorOptionsKeys, resolveSatellite } from '../options/index.js';
+import { colorOptionsKeys, OVERLAY_LABEL_STYLES, resolveSatellite, resolveText } from '../options/index.js';
 import {
 	SLOT_BELOW_FILLS,
 	SLOT_BELOW_SYMBOLS,
@@ -11,6 +11,7 @@ import {
 	toOverlayLayers,
 	addTerrain,
 	addHillshade,
+	addContours,
 	configure3DLighting,
 	applySky,
 	applyProjection,
@@ -18,6 +19,8 @@ import {
 import { buildSourceDescriptor, STYLE_METADATA } from '../lib/index.js';
 import { osm } from './osm.js';
 import { recolorColor } from '../color/index.js';
+
+const OSM_SOURCE_NAME = 'versatiles-shortbread';
 
 // Stable slot IDs for satellite styles
 const SAT_SLOT_BELOW_RASTER = 'slot-below-raster';
@@ -125,7 +128,7 @@ function satelliteFn(options?: SatelliteOptions): StyleSpecification {
 		layers.push(...overlayLayers);
 
 		// Also add the OSM vector source (reusing the already-prefetched OSM source)
-		(style.sources as Record<string, unknown>)['versatiles-shortbread'] = buildOsmVectorSource(resolved.urls.osm);
+		(style.sources as Record<string, unknown>)[OSM_SOURCE_NAME] = buildOsmVectorSource(resolved.urls.osm);
 	} else {
 		// No overlay: still provide slot anchors so satellite.slots references are valid
 		layers.push(slotLayer(SLOT_BELOW_SYMBOLS));
@@ -137,6 +140,24 @@ function satelliteFn(options?: SatelliteOptions): StyleSpecification {
 	// Optional hillshade, then terrain: the terrain takes a source of its own when there is a hillshade.
 	if (resolved.features.hillshade !== false) {
 		addHillshade(style, resolved.features.hillshade, resolved.light, resolved.urls.elevation);
+	}
+	if (resolved.features.contours) {
+		const { contours } = resolved.features;
+		const overlay = resolved.osmOverlay || undefined;
+		// Added after the overlay was recoloured, so the overlay's colours need its recolour here. Without an
+		// overlay there is no palette, and light lines on a dark halo hold up on any imagery.
+		const recolored = (color: string) => recolorColor(color, overlay!.recolor);
+		addContours(style, {
+			options: contours,
+			color: contours.color ?? (overlay ? recolored(overlay.colors.contour) : '#fff'),
+			halo: overlay ? recolored(overlay.colors.labelHalo) : '#000',
+			text: overlay?.text ?? resolveText(undefined, 'text', OVERLAY_LABEL_STYLES),
+			source: resolved.urls.contours,
+			osm: overlay && { id: OSM_SOURCE_NAME, source: resolved.urls.osm },
+			labelSlot: SLOT_BELOW_SYMBOLS,
+			// at the basemap's opacity the minor lines are lost in a photo
+			strength: 1.6,
+		});
 	}
 	if (resolved.features.terrain !== false) {
 		addTerrain(style, resolved.features.terrain, resolved.urls.elevation);

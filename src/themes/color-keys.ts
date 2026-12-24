@@ -70,6 +70,10 @@ export type ColorsOptions = {
 	boundary?: string;
 	boundaryDisputed?: string;
 
+	// relief
+	/** Contour lines and their heights. Drawn translucent. */
+	contour?: string;
+
 	// labels & symbols
 	label?: string;
 	labelHalo?: string;
@@ -124,6 +128,7 @@ export const colorOptionsKeys: ReadonlyArray<keyof ColorsOptions> = Object.freez
 	'transitFoot',
 	'boundary',
 	'boundaryDisputed',
+	'contour',
 	'label',
 	'labelHalo',
 	'labelShield',

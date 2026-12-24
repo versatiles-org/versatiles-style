@@ -20,6 +20,7 @@ export type {
 	// ── Input option types ──
 	ColorsOptions,
 	FontName,
+	ContoursOptions,
 	HillshadeOptions,
 	IconOptions,
 	LabelStyle,
@@ -47,6 +48,7 @@ export type {
 
 	// ── Resolved option types ──
 	ResolvedColors,
+	ResolvedContours,
 	ResolvedHillshade,
 	ResolvedIcon,
 	ResolvedLabelStyle,

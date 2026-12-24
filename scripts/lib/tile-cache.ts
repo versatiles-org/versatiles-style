@@ -40,8 +40,8 @@ export const CACHE_DIR = process.env.VERSATILES_TILE_CACHE
 	? resolve(process.env.VERSATILES_TILE_CACHE)
 	: resolve(import.meta.dirname, '../../dev/.tiles');
 
-/** The tilesets the cache serves: the three schemas, and the land cover `osm()` draws under Shortbread. */
-export const TILE_SCHEMAS = ['shortbread', 'omt', 'protomaps', 'landcover'] as const;
+/** The tilesets the cache serves: the three schemas, and the land cover and contour lines `osm()` draws with Shortbread. */
+export const TILE_SCHEMAS = ['shortbread', 'omt', 'protomaps', 'landcover', 'contours'] as const;
 export type TileSchema = (typeof TILE_SCHEMAS)[number];
 
 /** Options every read accepts. */
@@ -113,6 +113,7 @@ const SOURCES: Record<TileSchema, Upstream> = {
 	// Unlimited: the VersaTiles tile server has answered in ~100 ms throughout, with no timeouts seen.
 	shortbread: { kind: 'xyz', tileJSON: 'https://tiles.versatiles.org/tiles/osm-vector/tiles.json' },
 	landcover: { kind: 'xyz', tileJSON: 'https://tiles.versatiles.org/tiles/landcover-vector/tiles.json' },
+	contours: { kind: 'xyz', tileJSON: 'https://tiles.versatiles.org/tiles/contour-vector/tiles.json' },
 	omt: { kind: 'xyz', tileJSON: 'https://tiles.openfreemap.org/planet', concurrency: 4 },
 	protomaps: { kind: 'pmtiles', resolveUrl: latestProtomapsBuild, concurrency: 2 },
 };

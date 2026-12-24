@@ -41,6 +41,7 @@ const buildingsToggle = $<HTMLInputElement>('buildings-toggle');
 const terrainToggle = $<HTMLInputElement>('terrain-toggle');
 const hillshadeToggle = $<HTMLInputElement>('hillshade-toggle');
 const landcoverToggle = $<HTMLInputElement>('landcover-toggle');
+const contoursToggle = $<HTMLInputElement>('contours-toggle');
 // `satellite({ osmOverlay: { layerOpacity } })`: borders and motorways through `line-layer-opacity`.
 // MapLibre GL JS only, which is what this page runs — so this is the place to see it.
 const layerOpacityToggle = $<HTMLInputElement>('layer-opacity-toggle');
@@ -67,6 +68,7 @@ buildingsToggle.checked = getBool('buildings3d');
 terrainToggle.checked = getBool('terrain');
 hillshadeToggle.checked = getBool('hillshade');
 landcoverToggle.checked = getBool('landcover');
+contoursToggle.checked = getBool('contours');
 layerOpacityToggle.checked = getBool('layerOpacity');
 
 let map: maplibregl.Map | undefined;
@@ -125,6 +127,7 @@ function applyControlAvailability(base: Base): void {
 	// `features.landcover` exists for Shortbread (the landcover-vector tileset under OSM) and Protomaps (its own
 	// coarse `landcover` layer); OpenMapTiles has no such data and rejects the option outright.
 	landcoverToggle.disabled = base !== 'osm' && base !== 'protomaps';
+	contoursToggle.disabled = base !== 'osm' && !isSatellite;
 	buildingsToggle.disabled = isSatellite;
 	layerOpacityToggle.disabled = !isSatellite;
 }
@@ -137,6 +140,7 @@ async function buildStyle(): Promise<{ style: StyleSpecification; sources: Recor
 	const terrain = terrainToggle.checked;
 	const hillshade = hillshadeToggle.checked;
 	const landcover = landcoverToggle.checked;
+	const contours = contoursToggle.checked;
 	const layerOpacity = layerOpacityToggle.checked;
 
 	applyControlAvailability(base);
@@ -147,7 +151,7 @@ async function buildStyle(): Promise<{ style: StyleSpecification; sources: Recor
 		case 'satellite':
 			style = satellite({
 				osmOverlay: { theme, layerOpacity },
-				features: { terrain, hillshade },
+				features: { terrain, hillshade, contours },
 				urls: { osm: TILE_SOURCE.shortbread },
 			});
 			note = `satellite + Shortbread overlay${layerOpacity ? ', layer opacity' : ''}`;
@@ -167,7 +171,7 @@ async function buildStyle(): Promise<{ style: StyleSpecification; sources: Recor
 		default:
 			style = osm({
 				theme,
-				features: { terrain, hillshade, landcover, buildings },
+				features: { terrain, hillshade, contours, landcover, buildings },
 				urls: { osm: TILE_SOURCE.shortbread },
 			});
 			note = 'Shortbread (VersaTiles)';
@@ -191,6 +195,7 @@ function persistState(): void {
 	p.set('terrain', terrainToggle.checked ? '1' : '0');
 	p.set('hillshade', hillshadeToggle.checked ? '1' : '0');
 	p.set('landcover', landcoverToggle.checked ? '1' : '0');
+	p.set('contours', contoursToggle.checked ? '1' : '0');
 	p.set('layerOpacity', layerOpacityToggle.checked ? '1' : '0');
 	history.replaceState(null, '', url);
 }
@@ -298,6 +303,7 @@ for (const control of [
 	terrainToggle,
 	hillshadeToggle,
 	landcoverToggle,
+	contoursToggle,
 	layerOpacityToggle,
 ]) {
 	control.addEventListener('change', () => void render());

@@ -5,6 +5,7 @@ import { resolveSatellite, type SatelliteOptions } from './satellite.js';
 import {
 	DEFAULT_BASE,
 	LABEL_STYLE_KEYS,
+	resolveContours,
 	resolveHillshade,
 	resolveLayerGroups,
 	resolveOsmUrls,
@@ -70,7 +71,7 @@ function sameValue(a: unknown, b: unknown): boolean {
  * token, cannot attach one it finds mid-sentence to a call, and warns while stripping the comment.
  */
 const ENABLED = /*#__PURE__*/ (() => ({
-	features: { terrain: resolveTerrain(true), hillshade: resolveHillshade(true) },
+	features: { terrain: resolveTerrain(true), hillshade: resolveHillshade(true), contours: resolveContours(true) },
 }))();
 
 /**

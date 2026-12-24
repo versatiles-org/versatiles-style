@@ -3,9 +3,9 @@ import type { StyleSpecification, TileJSONSpecification } from '../types/index.j
 import type { ResolvedLight } from '../options/index.js';
 import { buildElevationSource } from './elevation-source.js';
 
-// Inserts a hillshade layer after the last fill/raster/background layer so it renders
-// on top of land fills but below streets, buildings, and labels.
-function hillshadeInsertIndex(layers: StyleSpecification['layers']): number {
+// Where the ground ends: after the leading fill, raster and background layers. What is drawn there, the
+// hillshade and the contour lines, renders on top of land fills but below streets, buildings, and labels.
+export function groundEndIndex(layers: StyleSpecification['layers']): number {
 	let index = 0;
 	for (let i = 0; i < layers.length; i++) {
 		const t = layers[i].type;
@@ -56,6 +56,6 @@ export function addHillshade(
 		},
 	};
 
-	const insertAt = hillshadeInsertIndex(style.layers);
+	const insertAt = groundEndIndex(style.layers);
 	style.layers.splice(insertAt, 0, layer as StyleSpecification['layers'][number]);
 }

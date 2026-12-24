@@ -1,6 +1,7 @@
 import type { StyleSpecification } from '../types/index.js';
 import { landcoverLayerOf, type TileSource } from '../options/index.js';
 import { buildSourceDescriptor, scaleValue } from '../lib/index.js';
+import { ownLayerOf } from './own-layer.js';
 
 // Land cover under OSM (https://github.com/versatiles-org/landcover-vectors#using-it-with-osm).
 //
@@ -9,13 +10,8 @@ import { buildSourceDescriptor, scaleValue } from '../lib/index.js';
 // is a copy of the finished style's fill for the same kinds, so theme, recolouring and hidden groups
 // carry over. The stock layers are not touched.
 //
-// It comes either as a source of its own or merged into OSM's. The difference is what happens above its
-// last zoom. MapLibre overzooms a whole source, not a layer:
-//   - A source of its own ends with the land cover, so its tiles overzoom at every zoom above that.
-//   - In a merged source the tiles go on, without the land cover. MapLibre floors the zoom to pick a
-//     vector tile, so the data lasts until one zoom above the layer's last, and the fill has to be gone
-//     by then instead of disappearing at once. Only when the layer reaches the source's last zoom does
-//     it overzoom like a source of its own.
+// It comes either as a source of its own or merged into OSM's; `ownLayerOf` says what happens above its
+// last zoom.
 
 const SOURCE_NAME = 'versatiles-landcover';
 const SOURCE_LAYER = 'landcover';
@@ -41,11 +37,6 @@ function fadedInOpacity(value: unknown): number {
 	return 1; // no opacity set → fully opaque
 }
 
-// By content, not identity: options that went through `toCode` or JSON hold two equal objects.
-function sameSource(a: TileSource, b: TileSource): boolean {
-	return a === b || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
-}
-
 export type LandcoverPlacement = {
 	/** Per stock fill layer id, the land cover's kinds it draws. The schema's own dialect. */
 	kinds: ReadonlyMap<string, readonly string[]>;
@@ -59,22 +50,18 @@ export type LandcoverPlacement = {
 
 export function addLandcover(style: StyleSpecification, placement: LandcoverPlacement): void {
 	const { kinds, beforeId, source, osm } = placement;
-	const merged = sameSource(source, osm.source);
-	const tileJSON = typeof source === 'object' ? source : undefined;
-	const layerMaxzoom = tileJSON && landcoverLayerOf(tileJSON)?.maxzoom;
-	const overzooms = !merged || (layerMaxzoom !== undefined && layerMaxzoom >= (tileJSON?.maxzoom ?? Infinity));
-	const maxzoom = layerMaxzoom ?? DEFAULT_MAXZOOM;
+	const { id, extra, endsAt } = ownLayerOf(source, osm, landcoverLayerOf, SOURCE_NAME, DEFAULT_MAXZOOM);
 
 	const fills = style.layers.flatMap((layer) => {
 		const layerKinds = kinds.get(layer.id);
 		if (layerKinds === undefined || layer.type !== 'fill') return [];
 		const { minzoom: _, ...rest } = layer;
-		const ramp = overzooms ? overzoomedOpacity() : endingOpacity(maxzoom);
+		const ramp = endsAt === undefined ? overzoomedOpacity() : endingOpacity(endsAt);
 		return [
 			{
 				...rest,
 				id: `landcover-${layer.id}`,
-				source: merged ? osm.id : SOURCE_NAME,
+				source: id,
 				'source-layer': SOURCE_LAYER,
 				filter: ['in', ['get', 'kind'], ['literal', [...layerKinds]]],
 				paint: { ...layer.paint, 'fill-opacity': scaleValue(ramp, fadedInOpacity(layer.paint?.['fill-opacity'])) },
@@ -84,16 +71,8 @@ export function addLandcover(style: StyleSpecification, placement: LandcoverPlac
 	// every group hidden: nothing reads the source, so a server without it shouldn't be asked for it
 	if (fills.length === 0) return;
 
-	if (!merged) {
-		// A TileJSON behind a URL states its own `maxzoom`. Without one MapLibre would assume z22, and ask
-		// for tiles that don't exist instead of overzooming.
-		const stated = typeof source === 'string' && !source.includes('{z}');
-		const extra = stated ? {} : { maxzoom: layerMaxzoom ?? tileJSON?.maxzoom ?? DEFAULT_MAXZOOM };
-		style.sources[SOURCE_NAME] = buildSourceDescriptor(
-			'vector',
-			source,
-			extra
-		) as StyleSpecification['sources'][string];
+	if (extra) {
+		style.sources[id] = buildSourceDescriptor('vector', source, extra) as StyleSpecification['sources'][string];
 	}
 	style.layers.splice(
 		style.layers.findIndex((layer) => layer.id === beforeId),

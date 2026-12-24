@@ -413,6 +413,9 @@ type ColorsOptions = {
   boundary?: string; // country and state boundaries
   boundaryDisputed?: string; // disputed boundaries
 
+  // relief
+  contour?: string; // contour lines and their heights, drawn translucent; only with `features.contours`
+
   // labels & symbols  (label*)
   label?: string; // label text
   labelHalo?: string; // label halo
@@ -570,6 +573,7 @@ type OsmOptions = OsmOverlayOptions & {
     base?: string; // default: the page origin, or 'https://tiles.versatiles.org' if unusable
     osm?: string | TileJSONSpecification; // defaults to "/tiles/osm-vector/tiles.json"
     landcover?: string | TileJSONSpecification; // defaults to "/tiles/landcover-vector/tiles.json"
+    contours?: string | TileJSONSpecification; // defaults to "/tiles/contour-vector/tiles.json"
     elevation?: string | TileJSONSpecification; // defaults to "/tiles/elevation-raster/tiles.json"
     glyphsPattern?: string; // defaults to "/assets/glyphs/{fontstack}/{range}.pbf"
     sprite?: string | Array<{ id: string; url: string }>; // defaults to [{ id: "base", url: "/assets/sprites/base" }]
@@ -577,6 +581,7 @@ type OsmOptions = OsmOverlayOptions & {
   features?: {
     terrain?: boolean | { exaggeration?: number }; // exaggeration default: 1
     hillshade?: HillshadeOptions;
+    contours?: boolean | { color?: string; opacity?: number; labels?: boolean }; // contour lines; default: false
     landcover?: boolean; // the land cover of `urls.landcover`, under OSM; default: false
     buildings?: 'flat' | 'extruded'; // default: 'flat'; extrusion opacity comes from `layers.buildings`
   };
@@ -590,6 +595,7 @@ type SatelliteOptions = {
     base?: string; // default: the page origin, or 'https://tiles.versatiles.org' if unusable
     satellite?: string | TileJSONSpecification; // defaults to "/tiles/satellite-raster/tiles.json"
     osm?: string | TileJSONSpecification; // defaults to "/tiles/osm-vector/tiles.json"
+    contours?: string | TileJSONSpecification; // defaults to "/tiles/contour-vector/tiles.json"
     elevation?: string | TileJSONSpecification; // defaults to "/tiles/elevation-raster/tiles.json"
     glyphsPattern?: string; // defaults to "/assets/glyphs/{fontstack}/{range}.pbf"
     sprite?: string | Array<{ id: string; url: string }>; // defaults to [{ id: "base", url: "/assets/sprites/base" }]
@@ -607,6 +613,7 @@ type SatelliteOptions = {
   features?: {
     terrain?: boolean | { exaggeration?: number }; // exaggeration default: 1
     hillshade?: HillshadeOptions;
+    contours?: boolean | { color?: string; opacity?: number; labels?: boolean }; // contour lines; default: false
   };
   light?: LightOptions; // default: on (`true`); `false` writes no `light`
   sky?: boolean | SkyOptions; // default: true
@@ -633,6 +640,7 @@ osm.defaults:     ResolvedOsm  // fully resolved defaults (theme: 'colorful')
 osm.colors(palette: Palette): ResolvedColors
 osm.languages(tileJSON: TileJSONSpecification): string[]
 osm.supportsLandcover(tileJSON: TileJSONSpecification): boolean
+osm.supportsContours(tileJSON: TileJSONSpecification): boolean
 osm.slots: {
   belowLabels:  string  // below text labels, above icons/symbols
   belowSymbols: string  // below all symbols, above streets
@@ -673,6 +681,18 @@ merged in, for `urls.osm`. Plain Shortbread and missing metadata count as `false
 
 `inlineSources` rejects when a source can't be fetched, so a server without the land cover needs
 `features.landcover: false`, or a `urls.landcover` that points elsewhere.
+
+`features.contours` draws contour lines, on `osm()` and `satellite()`: above the hillshade and below rivers,
+buildings and roads, with the height in metres on the major lines. They fade in over z8–9. The colour is
+the palette's `contour`, or `features.contours.color`; `satellite()` without an overlay has no palette and
+draws them white. `opacity` multiplies the default opacity, and `labels: false` leaves the heights out. The
+heights take the font and size scale of river names (`text.water.rivers`), but always face the viewer.
+
+The tiles need a layer `contours` with the height as `ele` and `level` 1 on major lines, as `dem_contour` of
+versatiles-rs writes it. Like the land cover it is a source of its own, `urls.contours`, or merged into OSM's:
+pass `urls.osm` a TileJSON that has both a `land` and a `contours` layer, or the same URL twice. Merged lines
+fade out within one zoom after the last zoom of their layer, z13 if only a URL is given, unless that is the
+source's last zoom too. `osm.supportsContours(tileJSON)` tells whether a tileset has them either way.
 
 Main-line rail fades in over z10–11, because the VersaTiles tiles mark service tracks with `service` from z10.
 They are built with the `early_attributes` experiment of planetiler-shortbread. Shortbread tiles built without it
@@ -899,6 +919,7 @@ survive the change of tileset. What differs is only what the tiles themselves ca
 | tile source option   | `urls.osm`            | `urls.omt`            | `urls.protomaps` — **required** |
 | default tileset      | tiles.versatiles.org  | tiles.openfreemap.org | none                            |
 | `features.landcover` | ✅ (`urls.landcover`) | ✗ rejected            | ✅ (its own `landcover` layer)  |
+| `features.contours`  | ✅ (`urls.contours`)  | ✗ rejected            | ✗ rejected                      |
 | `supportsLandcover`  | ✅                    | ✗                     | ✗                               |
 | max zoom             | 14                    | 14                    | 15                              |
 
@@ -1802,7 +1823,7 @@ an error naming its v6 theme.
 
 **Colour keys were renamed.** v5's 41 `colors` keys became 45: 7 kept their name
 (`boundary`, `building`, `glacier`, `label`, `labelHalo`, `land`, `water`), 34 gained a group prefix, and 4 are new
-(`background`, `siteSports`, `labelHousenumber`, `labelWater`). Two more have been added since, `roadSecondary` and `roadSecondaryBg`, for 47 in all. A v5 colour key that is not renamed is rejected with an error naming its v6 key.
+(`background`, `siteSports`, `labelHousenumber`, `labelWater`). Three more have been added since, `roadSecondary`, `roadSecondaryBg` and `contour`, for 48 in all. A v5 colour key that is not renamed is rejected with an error naming its v6 key.
 
 | v5             | v6                  |
 | -------------- | ------------------- |
