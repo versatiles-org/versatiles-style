@@ -62,7 +62,7 @@ export function addContours(style: StyleSpecification, placement: ContoursPlacem
 		paint: {
 			'line-color': css,
 			'line-width': ['case', MAJOR, 1.1, 0.6],
-			'line-opacity': opacity(['case', MAJOR, alpha(0.45), alpha(0.25)]),
+			'line-opacity': opacity(['case', MAJOR, alpha(0.6), alpha(0.35)]),
 		},
 	} as unknown as MaplibreLayer;
 	const hillshade = style.layers.findIndex((layer) => layer.type === 'hillshade');
@@ -83,7 +83,7 @@ export function addContours(style: StyleSpecification, placement: ContoursPlacem
 		paint: {
 			'text-color': css,
 			'text-halo-color': Color.parse(halo).asString(),
-			'text-opacity': opacity(alpha(0.7)),
+			'text-opacity': opacity(alpha(0.9)),
 		},
 	} as unknown as MaplibreLayer;
 	// The typography of river names, the other labels of nature that follow a line.

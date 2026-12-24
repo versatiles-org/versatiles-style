@@ -156,7 +156,7 @@ function satelliteFn(options?: SatelliteOptions): StyleSpecification {
 			osm: overlay && { id: OSM_SOURCE_NAME, source: resolved.urls.osm },
 			labelSlot: SLOT_BELOW_SYMBOLS,
 			// at the basemap's opacity the minor lines are lost in a photo
-			strength: 1.6,
+			strength: 1.2,
 		});
 	}
 	if (resolved.features.terrain !== false) {

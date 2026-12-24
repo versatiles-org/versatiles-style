@@ -23,7 +23,7 @@ type Layer = { id: string; source: string; paint: Record<string, unknown>; layou
 const layer = (style: StyleSpecification, id: string) => style.layers.find((l) => l.id === id) as unknown as Layer;
 const ids = (style: StyleSpecification) => style.layers.map((l) => l.id);
 const MAJOR = ['>=', ['get', 'level'], 1];
-const lines = ['case', MAJOR, 0.45, 0.25];
+const lines = ['case', MAJOR, 0.6, 0.35];
 const lineOpacity = (style: StyleSpecification) => layer(style, 'contour').paint['line-opacity'];
 
 describe('features.contours', () => {
@@ -54,8 +54,8 @@ describe('features.contours', () => {
 	describe('the options', () => {
 		it('takes the colour from the option, else from the palette', () => {
 			const color = (options: OsmOptions) => layer(build(options), 'contour').paint['line-color'];
-			expect(color({})).toBe('rgb(0,0,0)');
-			expect(color({ theme: 'colorful-dark' })).toBe('rgb(255,255,255)');
+			expect(color({})).toBe('rgb(122,75,32)');
+			expect(color({ theme: 'colorful-dark' })).toBe('rgb(208,165,131)');
 			expect(color({ colors: { contour: '#ff0000' } })).toBe('rgb(255,0,0)');
 			expect(color({ colors: { contour: '#ff0000' }, features: { contours: { color: '#00f' } } })).toBe('rgb(0,0,255)');
 		});
@@ -69,7 +69,7 @@ describe('features.contours', () => {
 			const style = build({ features: { contours: { opacity: 0.5, labels: false } } });
 			expect(lineOpacity(style)).toStrictEqual([
 				...['interpolate', ['linear'], ['zoom'], 8, 0, 9],
-				['case', MAJOR, 0.225, 0.125],
+				['case', MAJOR, 0.3, 0.175],
 			]);
 			expect(ids(style)).not.toContain('contour-label');
 		});

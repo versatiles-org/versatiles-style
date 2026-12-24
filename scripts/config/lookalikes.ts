@@ -73,6 +73,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		chroma: { fill: 0, line: 0, label: 0 },
 		decolorize: 1,
 		colors: {
+			contour: '#7A7A7A',
 			water: '#1A1A1C',
 			building: '#0A0A0A',
 			buildingBg: '#1B1B1D',
@@ -108,6 +109,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		contrast: { fill: 0.5, line: 1, label: 1 },
 		landHue: true,
 		colors: {
+			contour: '#A9BAD6',
 			water: '#38425AF8',
 			natureWood: '#3F425A92',
 			building: '#181E4329',
@@ -145,6 +147,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		contrast: { fill: 0.6, line: 1, label: 1 },
 		chroma: { fill: 0.6, line: 0.6, label: 0.6 },
 		colors: {
+			contour: '#7D6046',
 			water: '#83DEEA',
 			glacier: '#E7E7E7CC',
 			natureWood: '#AAD6BC',
@@ -196,6 +199,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		contrast: { fill: 0.6, line: 1, label: 1 },
 		chroma: { fill: 0.3, line: 0.3, label: 0.3 },
 		colors: {
+			contour: '#8C7F75',
 			water: '#30343E',
 			glacier: '#1C1C1CCC',
 			natureWood: '#1A2A24',
@@ -245,6 +249,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		chroma: { fill: 0, line: 0, label: 0 },
 		decolorize: 1,
 		colors: {
+			contour: '#7C7C7C',
 			glacier: '#FCFCFCCC',
 			natureWood: '#FDFDFD',
 			natureGrass: '#FAFAFA',
@@ -293,6 +298,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		chroma: { fill: 0, line: 0, label: 0 },
 		decolorize: 1,
 		colors: {
+			contour: '#808080',
 			water: '#323232',
 			glacier: '#191919CC',
 			natureWood: '#171717',
@@ -338,6 +344,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 		chroma: { fill: 0, line: 0, label: 0 },
 		decolorize: 1,
 		colors: {
+			contour: '#555555',
 			water: '#A4A4A4',
 			glacier: '#D2D2D2CC',
 			natureWood: '#C4C4C4',

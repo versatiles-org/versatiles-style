@@ -60,6 +60,13 @@ export const THEMES: Record<LightTheme, ThemeSettings> = {
  */
 export const FIXES: readonly Fix[] = [
 	{
+		// Toner's line contrast would clip contour lines to pure black and white, stronger than its roads.
+		themes: ['toner'],
+		keys: ['contour'],
+		light: { lightness: 4 },
+		dark: { lightness: 0.25 },
+	},
+	{
 		themes: ['gray'],
 		keys: ['water'],
 		light: { lightness: 1.2 },

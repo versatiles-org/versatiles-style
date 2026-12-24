@@ -57,7 +57,7 @@ export const COLORFUL: ResolvedColors = Object.freeze({
 	transitFoot: '#FBEBFF',
 	boundary: '#A6A6C8',
 	boundaryDisputed: '#BEBCCF',
-	contour: '#000000',
+	contour: '#7A4B20',
 	label: '#333344',
 	labelHalo: '#ffffffcc',
 	labelShield: '#FFFFFF',
