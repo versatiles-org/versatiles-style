@@ -47,19 +47,20 @@ draw its borders and paths the way that map does — solid where VersaTiles dash
 
 Lookalike themes are not part of the prebuilt `styles.tar.gz`; generate them with `osm({ theme })`.
 
-| Theme         | Resembles              |                                                 Light                                                 |                                                      Dark                                                       |
-| ------------- | ---------------------- | :---------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------: |
-| **positrino** | Positron, Dark Matter  | <img width="256" src="https://versatiles.org/versatiles-style/positrino.png" alt="positrino style" /> | <img width="256" src="https://versatiles.org/versatiles-style/positrino-dark.png" alt="positrino-dark style" /> |
-| **protocol**  | Protomaps Light, Dark  |  <img width="256" src="https://versatiles.org/versatiles-style/protocol.png" alt="protocol style" />  |  <img width="256" src="https://versatiles.org/versatiles-style/protocol-dark.png" alt="protocol-dark style" />  |
-| **protostar** | Protomaps White, Black | <img width="256" src="https://versatiles.org/versatiles-style/protostar.png" alt="protostar style" /> | <img width="256" src="https://versatiles.org/versatiles-style/protostar-dark.png" alt="protostar-dark style" /> |
-| **protozoa**  | Protomaps Grayscale    |  <img width="256" src="https://versatiles.org/versatiles-style/protozoa.png" alt="protozoa style" />  |                                                        —                                                        |
-| **fnord**     | Fiord Color            |                                                   —                                                   |          <img width="256" src="https://versatiles.org/versatiles-style/fnord.png" alt="fnord style" />          |
-| **classic**   | OpenStreetMap Carto    |   <img width="256" src="https://versatiles.org/versatiles-style/classic.png" alt="classic style" />   |                                                        —                                                        |
-| **googol**    | Google Maps            |    <img width="256" src="https://versatiles.org/versatiles-style/googol.png" alt="googol style" />    |                                                        —                                                        |
-| **freedom**   | OSM Liberty            |   <img width="256" src="https://versatiles.org/versatiles-style/freedom.png" alt="freedom style" />   |                                                        —                                                        |
-| **macbob**    | Mapbox Streets         |    <img width="256" src="https://versatiles.org/versatiles-style/macbob.png" alt="macbob style" />    |                                                        —                                                        |
-| **mactaylor** | MapTiler Streets       | <img width="256" src="https://versatiles.org/versatiles-style/mactaylor.png" alt="mactaylor style" /> |                                                        —                                                        |
-| **bingo**     | Bing Maps              |     <img width="256" src="https://versatiles.org/versatiles-style/bingo.png" alt="bingo style" />     |                                                        —                                                        |
+| Theme         | Resembles                                     |                                                 Light                                                 |                                                      Dark                                                       |
+| ------------- | --------------------------------------------- | :---------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------: |
+| **positrino** | Positron, Dark Matter                         | <img width="256" src="https://versatiles.org/versatiles-style/positrino.png" alt="positrino style" /> | <img width="256" src="https://versatiles.org/versatiles-style/positrino-dark.png" alt="positrino-dark style" /> |
+| **protocol**  | Protomaps Light, Dark                         |  <img width="256" src="https://versatiles.org/versatiles-style/protocol.png" alt="protocol style" />  |  <img width="256" src="https://versatiles.org/versatiles-style/protocol-dark.png" alt="protocol-dark style" />  |
+| **protostar** | Protomaps White, Black                        | <img width="256" src="https://versatiles.org/versatiles-style/protostar.png" alt="protostar style" /> | <img width="256" src="https://versatiles.org/versatiles-style/protostar-dark.png" alt="protostar-dark style" /> |
+| **protozoa**  | Protomaps Grayscale                           |  <img width="256" src="https://versatiles.org/versatiles-style/protozoa.png" alt="protozoa style" />  |                                                        —                                                        |
+| **fnord**     | Fiord Color                                   |                                                   —                                                   |          <img width="256" src="https://versatiles.org/versatiles-style/fnord.png" alt="fnord style" />          |
+| **classic**   | OpenStreetMap's standard map (Carto)          |   <img width="256" src="https://versatiles.org/versatiles-style/classic.png" alt="classic style" />   |                                                        —                                                        |
+| **classic2**  | OpenStreetMap's vector map (Shortbread layer) |  <img width="256" src="https://versatiles.org/versatiles-style/classic2.png" alt="classic2 style" />  |                                                        —                                                        |
+| **googol**    | Google Maps                                   |    <img width="256" src="https://versatiles.org/versatiles-style/googol.png" alt="googol style" />    |                                                        —                                                        |
+| **freedom**   | OSM Liberty                                   |   <img width="256" src="https://versatiles.org/versatiles-style/freedom.png" alt="freedom style" />   |                                                        —                                                        |
+| **macbob**    | Mapbox Streets                                |    <img width="256" src="https://versatiles.org/versatiles-style/macbob.png" alt="macbob style" />    |                                                        —                                                        |
+| **mactaylor** | MapTiler Streets                              | <img width="256" src="https://versatiles.org/versatiles-style/mactaylor.png" alt="mactaylor style" /> |                                                        —                                                        |
+| **bingo**     | Bing Maps                                     |     <img width="256" src="https://versatiles.org/versatiles-style/bingo.png" alt="bingo style" />     |                                                        —                                                        |
 
 ---
 
@@ -305,7 +306,7 @@ A local server will be available at <http://localhost:8080>. Use it to select a 
 
 [![Bundle composition](assets/bundle-treemap.svg)](assets/bundle-treemap.svg?raw=true)
 
-Sized by the bundle's own source map: **111.1 KB** raw, **36.1 KB** gzipped, across 87 modules.
+Sized by the bundle's own source map: **111.6 KB** raw, **36.3 KB** gzipped, across 87 modules.
 
 ### Dependency Graph
 

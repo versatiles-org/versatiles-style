@@ -266,6 +266,7 @@ describe('osm()', () => {
 			'protostar-dark',
 			'protozoa',
 			'classic',
+			'classic2',
 			'googol',
 			'freedom',
 			'macbob',

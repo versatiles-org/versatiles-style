@@ -753,6 +753,7 @@ describe('osm() static properties', () => {
 			'protostar-dark',
 			'protozoa',
 			'classic',
+			'classic2',
 			'googol',
 			'freedom',
 			'macbob',

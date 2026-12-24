@@ -698,4 +698,78 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			'boundaries.disputed': { dashed: [5.5, 5.5], width: 0.45 },
 		},
 	},
+	// Read by hand from SVWD03, the style openstreetmap.org serves for its Shortbread layer
+	// (https://vector.openstreetmap.org/styles/svwd/svwd03style.json, 2026-12-23). Its tiles are ours, so
+	// most colours are the ones it states for the same kinds. Where the two do not line up:
+	//  - it fills beach, rock and wetland with patterns; the keys take each pattern's mean over the land.
+	//  - `roadTrunk` paints trunk and primary roads. Both have the same fill there, but trunks a dark red
+	//    casing (#800000) and primary roads a pink one. `roadTrunkBg` takes the pink, as most are primary.
+	//  - tertiary roads are pale yellow there (#F8F8BA) and have no key of their own here; they are white.
+	//  - its paths have a colour per type: footways salmon, cycleways #0080FF, paths and tracks black. Our
+	//    two keys also fill pedestrian and cycle streets, so, as in `classic`, `transitFoot` takes the
+	//    pedestrian street's fill and `transitCycle` is derived.
+	//  - buildings and parks are translucent there (#BCA9A9 at 50%, #B6FDB6 at 60%); the keys take the
+	//    colour that shows. For buildings see `bingo`; `naturePark` also fills gardens, at full strength.
+	//  - `natureGrass` is halfway between its grass (#CFECA8) and its much paler meadows (#E8F6D5).
+	//  - it outlines buildings with a hairline (#847676). Our outline is an offset shape, where that colour
+	//    is a heavy edge, so `buildingBg` is halfway between it and the building.
+	//  - its borders are hairlines, one for every level. Ours keep a quarter of their width: at the tenth
+	//    the importer reads for the country's, they are gone from the map.
+	classic2: {
+		resembles: 'openstreetmap.org Shortbread layer (SVWD03)',
+		dark: false,
+		land: '#F2EFE9',
+		colors: {
+			water: '#B5D0D0',
+			glacier: '#DDECEC',
+			natureWood: '#BEDAB3',
+			natureGrass: '#DCF1BF',
+			naturePark: '#CEF7CA',
+			natureAgriculture: '#F4EBDF',
+			natureSand: '#FCEEB9',
+			natureRock: '#EBE9E3',
+			natureWetland: '#EAEDE5',
+			natureLeisure: '#CCFFF1',
+			areaResidential: '#E1E1E1',
+			areaCommercial: '#ECE0DF',
+			areaIndustrial: '#EBDBE8',
+			areaWaste: '#D6D6C2B3',
+			areaBurial: '#AACBAF',
+			siteConstruction: '#9D9D6C80',
+			siteEducation: '#F0F0D8',
+			siteHospital: '#F0F0D8',
+			siteDanger: '#FF55551A',
+			siteParking: '#F7EFB7',
+			siteSports: '#33CC99',
+			building: '#D7CCC9',
+			buildingBg: '#AEA1A0',
+			roadStreet: '#FFFFFF',
+			roadStreetBg: '#BBBBBB',
+			roadMotorway: '#89A4CB',
+			roadMotorwayBg: '#7788A1',
+			roadTrunk: '#DD9F9F',
+			roadTrunkBg: '#C57B7E',
+			roadSecondary: '#F9D6AA',
+			roadSecondaryBg: '#CCA16A',
+			transitRail: '#999999',
+			transitSubway: '#999999',
+			transitFoot: '#EDEDED',
+			boundary: '#800080',
+			boundaryDisputed: '#800080',
+			label: '#222222',
+			labelHalo: '#FFFFFF',
+			labelSymbol: '#0066FF',
+			labelPoi: '#734A08',
+			labelHousenumber: '#444444',
+			labelWater: '#6699CC',
+		},
+		lines: {
+			'roads.paths': [4, 2],
+			'roads.footway': [2, 1.5],
+			'roads.steps': [0.5, 1],
+			'boundaries.country': { width: 0.25 },
+			'boundaries.state': { dashed: false, width: 0.25 },
+			'boundaries.disputed': { dashed: false, width: 0.25 },
+		},
+	},
 };

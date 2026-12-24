@@ -71,6 +71,7 @@ export type LookalikeTheme =
 	| 'protostar-dark'
 	| 'protozoa'
 	| 'classic'
+	| 'classic2'
 	| 'googol'
 	| 'freedom'
 	| 'macbob'
