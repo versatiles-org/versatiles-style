@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { inlineSources, osm, satellite, type OsmOptions, type SatelliteOptions } from '../index.js';
-import { deriveOptions } from '../migrate/index.js';
 import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 
 const CONTOURS_URL = 'https://example.com/contours/tiles.json';
@@ -167,20 +166,5 @@ describe('features.contours', () => {
 		expect(osm.supportsContours(merged())).toBe(true);
 		expect(osm.supportsContours(tileJSON([{ id: 'land' }]))).toBe(false);
 		expect(osm.supportsContours(tileJSON([{ id: 'contours' }, { id: 'landuse' }]))).toBe(false);
-	});
-
-	it.each([
-		['its own source', {}],
-		['merged tiles', { osm: merged(13) }],
-	])('is read back from a style with %s', (_, urls) => {
-		const features = (style: StyleSpecification) => {
-			const guess = deriveOptions(style);
-			return guess.kind === 'unknown' ? undefined : guess.options.features;
-		};
-		expect(features(build({ urls }))).toStrictEqual({ contours: true });
-		expect(features(build({ urls, features: { contours: { labels: false } } }))).toStrictEqual({
-			contours: { labels: false },
-		});
-		expect(features(sat({ urls }))).toStrictEqual({ contours: true });
 	});
 });

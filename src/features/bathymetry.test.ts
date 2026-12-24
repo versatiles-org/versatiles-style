@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Color } from '../color/index.js';
 import { inlineSources, osm, satellite, type OsmOptions } from '../index.js';
-import { deriveOptions } from '../migrate/index.js';
 import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 
 const URL = 'https://example.com/depths/tiles.json';
@@ -108,13 +107,5 @@ describe('features.bathymetry', () => {
 		expect(osm.supportsBathymetry(alone())).toBe(true);
 		expect(osm.supportsBathymetry(merged())).toBe(true);
 		expect(osm.supportsBathymetry(tileJSON([{ id: 'land' }]))).toBe(false);
-	});
-
-	it.each([
-		['its own source', {}],
-		['merged tiles', { osm: merged(10) }],
-	])('is read back from a style with %s', (_, urls) => {
-		const guess = deriveOptions(build({ urls }));
-		expect(guess.kind === 'unknown' ? undefined : guess.options.features).toStrictEqual({ bathymetry: true });
 	});
 });

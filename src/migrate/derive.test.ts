@@ -53,6 +53,8 @@ function expectColors(actual: ColorsOptions | undefined, expected: ColorsOptions
 	}
 }
 
+/** One URL for `urls.osm` and a feature says that the feature is merged into OSM's tiles. */
+const MERGED = 'https://example.org/osm.json';
 const PM_URL = 'https://example.org/protomaps.json';
 
 /** A glyph server's font list, as `guessOptions` passes it on: the faces these tests carry over. */
@@ -97,6 +99,28 @@ describe('deriveOptions — round trips through the package builders', () => {
 				if (layer.id.startsWith('landcover-')) layer.layout = { ...layer.layout, visibility: 'none' };
 			}
 			expect(osmOptions(deriveOptions(style)).features).toBeUndefined();
+		});
+	});
+
+	// One build per test: the first `satellite` and dark readings each build a table, which is slow on CI.
+	describe.each([
+		['from sources of their own', {}, {}],
+		['merged into the osm source', { osm: MERGED, bathymetry: MERGED }, { osm: MERGED, contours: MERGED }],
+	])('contour lines and water depths %s', (_, depths, contours) => {
+		it.each([
+			{ contours: true },
+			{ contours: { labels: false } },
+			{ bathymetry: true },
+			{ contours: true, bathymetry: true },
+		])('recovers %o from osm()', (features) => {
+			const guess = deriveOptions(osm({ features, urls: { ...depths, ...contours } }));
+			expect(osmOptions(guess)).toEqual({ features });
+			expect(codes(guess.report)).not.toContain('source.schemaUnknown');
+		});
+
+		it('recovers contours from satellite()', () => {
+			const guess = deriveOptions(satellite({ features: { contours: true }, urls: contours }));
+			expect(satelliteOptions(guess).features).toEqual({ contours: true });
 		});
 	});
 
