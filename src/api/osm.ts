@@ -11,7 +11,7 @@ import {
 	LANDCOVER_KINDS,
 } from '../shortbread/index.js';
 import { PALETTES, getPaletteColors } from '../themes/index.js';
-import { addContours, addLandcover, buildVectorStyle } from '../features/index.js';
+import { addBathymetry, addContours, addLandcover, buildVectorStyle } from '../features/index.js';
 import { getLanguages } from '../lib/index.js';
 import type { SchemaDescriptor } from './schema-builder.js';
 
@@ -25,6 +25,9 @@ function osmFn(options?: OsmOptions): StyleSpecification {
 	return buildVectorStyle(resolved, source, buildStyleLayers(buildContext(resolved)), (style) => {
 		const { features, urls, colors, text } = resolved;
 		const osm = { id: SOURCE_NAME, source: urls.osm };
+		if (features.bathymetry) {
+			addBathymetry(style, { oceanId: 'water-ocean', land: colors.land, source: urls.bathymetry, osm });
+		}
 		if (features.landcover) {
 			addLandcover(style, {
 				kinds: LANDCOVER_KINDS,
@@ -91,6 +94,12 @@ export const osm = Object.assign(osmFn, {
 	 * features, for `urls.contours`, or merged into Shortbread, for `urls.osm`.
 	 */
 	supportsContours: (tileJSON: TileJSONSpecification): boolean => providesFeature(tileJSON, 'contours'),
+
+	/**
+	 * Whether a tileset can back `features.bathymetry`: it has the water depths on their own or with
+	 * other features, for `urls.bathymetry`, or merged into Shortbread, for `urls.osm`.
+	 */
+	supportsBathymetry: (tileJSON: TileJSONSpecification): boolean => providesFeature(tileJSON, 'bathymetry'),
 
 	/** Stable layer IDs for use as MapLibre `beforeId`. */
 	slots: SLOT_IDS,

@@ -1,10 +1,9 @@
 import { Color } from '../color/index.js';
 import { applyText } from '../dsl/index.js';
-import { buildSourceDescriptor } from '../lib/index.js';
 import type { ResolvedContours, ResolvedText, TileSource } from '../options/index.js';
 import type { MaplibreLayer, StyleSpecification } from '../types/index.js';
 import { groundEndIndex } from './hillshade.js';
-import { ownLayerOf } from './own-layer.js';
+import { addOwnSource, ownLayerOf } from './own-layer.js';
 
 // Contour lines: a layer `contours` with the height in metres (`ele`) and, for major lines, a `level` of
 // 1. Like the land cover it is a source of its own or merged into OSM's; `ownLayerOf` says what
@@ -40,11 +39,10 @@ export type ContoursPlacement = {
  */
 export function addContours(style: StyleSpecification, placement: ContoursPlacement): void {
 	const { options, color, halo, text, source, osm, labelSlot, strength = 1 } = placement;
-	const { id, extra, endsAt } = ownLayerOf(source, osm, SOURCE_LAYER, SOURCE_NAME, DEFAULT_MAXZOOM);
+	const own = ownLayerOf(source, osm, SOURCE_LAYER, SOURCE_NAME, DEFAULT_MAXZOOM);
+	const { id, endsAt } = own;
 	if (endsAt !== undefined && endsAt <= APPEAR) return;
-	if (extra) {
-		style.sources[id] = buildSourceDescriptor('vector', source, extra) as StyleSpecification['sources'][string];
-	}
+	addOwnSource(style, own, source);
 
 	const alpha = (value: number) => Math.min(1, value * options.opacity * strength);
 	// Faded in, and out again where merged tiles go on without the lines.

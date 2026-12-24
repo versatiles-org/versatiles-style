@@ -42,6 +42,7 @@ const terrainToggle = $<HTMLInputElement>('terrain-toggle');
 const hillshadeToggle = $<HTMLInputElement>('hillshade-toggle');
 const landcoverToggle = $<HTMLInputElement>('landcover-toggle');
 const contoursToggle = $<HTMLInputElement>('contours-toggle');
+const bathymetryToggle = $<HTMLInputElement>('bathymetry-toggle');
 // `satellite({ osmOverlay: { layerOpacity } })`: borders and motorways through `line-layer-opacity`.
 // MapLibre GL JS only, which is what this page runs — so this is the place to see it.
 const layerOpacityToggle = $<HTMLInputElement>('layer-opacity-toggle');
@@ -69,6 +70,7 @@ terrainToggle.checked = getBool('terrain');
 hillshadeToggle.checked = getBool('hillshade');
 landcoverToggle.checked = getBool('landcover');
 contoursToggle.checked = getBool('contours');
+bathymetryToggle.checked = getBool('bathymetry');
 layerOpacityToggle.checked = getBool('layerOpacity');
 
 let map: maplibregl.Map | undefined;
@@ -128,6 +130,7 @@ function applyControlAvailability(base: Base): void {
 	// coarse `landcover` layer); OpenMapTiles has no such data and rejects the option outright.
 	landcoverToggle.disabled = base !== 'osm' && base !== 'protomaps';
 	contoursToggle.disabled = base !== 'osm' && !isSatellite;
+	bathymetryToggle.disabled = base !== 'osm';
 	buildingsToggle.disabled = isSatellite;
 	layerOpacityToggle.disabled = !isSatellite;
 }
@@ -141,6 +144,7 @@ async function buildStyle(): Promise<{ style: StyleSpecification; sources: Recor
 	const hillshade = hillshadeToggle.checked;
 	const landcover = landcoverToggle.checked;
 	const contours = contoursToggle.checked;
+	const bathymetry = bathymetryToggle.checked;
 	const layerOpacity = layerOpacityToggle.checked;
 
 	applyControlAvailability(base);
@@ -171,7 +175,7 @@ async function buildStyle(): Promise<{ style: StyleSpecification; sources: Recor
 		default:
 			style = osm({
 				theme,
-				features: { terrain, hillshade, contours, landcover, buildings },
+				features: { terrain, hillshade, contours, bathymetry, landcover, buildings },
 				urls: { osm: TILE_SOURCE.shortbread },
 			});
 			note = 'Shortbread (VersaTiles)';
@@ -196,6 +200,7 @@ function persistState(): void {
 	p.set('hillshade', hillshadeToggle.checked ? '1' : '0');
 	p.set('landcover', landcoverToggle.checked ? '1' : '0');
 	p.set('contours', contoursToggle.checked ? '1' : '0');
+	p.set('bathymetry', bathymetryToggle.checked ? '1' : '0');
 	p.set('layerOpacity', layerOpacityToggle.checked ? '1' : '0');
 	history.replaceState(null, '', url);
 }
@@ -304,6 +309,7 @@ for (const control of [
 	hillshadeToggle,
 	landcoverToggle,
 	contoursToggle,
+	bathymetryToggle,
 	layerOpacityToggle,
 ]) {
 	control.addEventListener('change', () => void render());

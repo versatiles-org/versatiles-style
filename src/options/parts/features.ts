@@ -16,6 +16,8 @@ export type OsmFeaturesOptions = {
 	hillshade?: HillshadeOptions;
 	/** Contour lines with their heights, from `urls.contours`. Default: false. */
 	contours?: ContoursOptions;
+	/** Water depths, from `urls.bathymetry`: the ocean gets darker the deeper it is. Default: false. */
+	bathymetry?: boolean;
 	landcover?: boolean;
 	buildings?: 'flat' | 'extruded';
 };
@@ -30,16 +32,22 @@ export type ResolvedOsmFeatures = {
 	terrain: ResolvedTerrain;
 	hillshade: ResolvedHillshade;
 	contours: ResolvedContours;
+	bathymetry: boolean;
 	landcover: boolean;
 	buildings: 'flat' | 'extruded';
 };
 
 export function resolveOsmFeatures(features?: OsmFeaturesOptions, path = 'features'): ResolvedOsmFeatures {
-	checkKeys(features, { terrain: true, hillshade: true, contours: true, landcover: true, buildings: true }, path);
+	checkKeys(
+		features,
+		{ terrain: true, hillshade: true, contours: true, bathymetry: true, landcover: true, buildings: true },
+		path
+	);
 	return {
 		terrain: resolveTerrain(features?.terrain, `${path}.terrain`),
 		hillshade: resolveHillshade(features?.hillshade, `${path}.hillshade`),
 		contours: resolveContours(features?.contours, `${path}.contours`),
+		bathymetry: features?.bathymetry ?? false,
 		landcover: features?.landcover ?? false,
 		buildings: features?.buildings ?? 'flat',
 	};

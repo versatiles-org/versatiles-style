@@ -70,13 +70,15 @@ export function derive(
 	// ── 1. sources ──
 	const schemas = new Map<string, SchemaName>();
 	const landcoverSources = new Set<string>();
-	const contours = contourLayers(style);
-	const contourSources = new Set(contours.map((layer) => layer.source));
+	const contours = featureLayers(style, 'contours', ['line', 'symbol'], /\bele\b|\blevel\b/);
+	const bathymetry = featureLayers(style, 'bathymetry', ['fill'], /\bmin_depth\b/);
+	const featureSources = new Map([...contours, ...bathymetry].map((layer) => [layer.source, layer['source-layer']!]));
 	let vectorSources = 0;
 	for (const [id, source] of Object.entries(style.sources)) {
 		if (source.type !== 'vector' && source.type !== 'raster') continue;
-		// contour lines on their own: no schema to guess, and all they say is `features.contours`
-		if (contourSources.has(id) && drawsOnly(style, id, 'contours')) continue;
+		// contour lines or water depths on their own: no schema to guess, and all they say is the feature
+		const feature = featureSources.get(id);
+		if (feature && drawsOnly(style, id, feature)) continue;
 		const guess =
 			source.type === 'vector' ? guessSchema(sourceTileJSON(style, id, tileJSONs[id])) : { type: 'raster' as const };
 		report.sources.push({ id, type: source.type, guess });
@@ -168,10 +170,12 @@ export function derive(
 		const target = osmTarget();
 		const mode = modeOf(readings);
 		const fitted = fitContent(target, readings, schemas, report, mode);
-		// `satellite()` draws no land cover, so only an `osm` guess carries it over and counts its layers read
+		// `satellite()` draws neither, so only an `osm` guess carries them over and counts their layers read
 		const landcover = landcoverLayers(style, schemas, landcoverSources);
 		landcover.forEach((id) => report.used.add(id));
 		if (landcover.length > 0) common.features.landcover = true;
+		bathymetry.forEach((layer) => report.used.add(layer.id));
+		if (bathymetry.length > 0) common.features.bathymetry = true;
 		const options: OsmOptions = {
 			theme: fitted.theme,
 			colors: fitted.colors,
@@ -239,15 +243,15 @@ function landcoverLayers(
 
 type DataLayer = Extract<StyleSpecification['layers'][number], { source: string }>;
 
-/** The visible layers that draw contour lines from a `contours` source-layer, as `features.contours` does. */
-function contourLayers(style: StyleSpecification): DataLayer[] {
+/** The visible layers that draw a feature from the source-layer of its name, and read its fields. */
+function featureLayers(style: StyleSpecification, name: string, types: string[], fields: RegExp): DataLayer[] {
 	return style.layers.filter(
 		(layer): layer is DataLayer =>
 			'source' in layer &&
-			(layer.type === 'line' || layer.type === 'symbol') &&
-			layer['source-layer'] === 'contours' &&
+			types.includes(layer.type) &&
+			layer['source-layer'] === name &&
 			layer.layout?.visibility !== 'none' &&
-			/\bele\b|\blevel\b/.test(JSON.stringify(layer))
+			fields.test(JSON.stringify(layer))
 	);
 }
 

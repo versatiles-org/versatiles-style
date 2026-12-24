@@ -17,8 +17,8 @@ const CANNED_TILEJSON = {
 // `inlineSources` now rejects a vector source whose TileJSON lists no `vector_layers`, so one
 // canned document can no longer stand in for every URL: served to the OSM source, a raster-shaped
 // TileJSON is exactly the mismatch that check exists to catch. Vector-ness is keyed off the URL,
-// which is how the real endpoints differ — `/tiles/osm-vector/`, `/tiles/landcover-vector/` and
-// `/tiles/contour-vector/` are the vector tilesets, elevation and satellite are raster.
+// which is how the real endpoints differ — `/tiles/osm-vector/`, `/tiles/landcover-vector/`,
+// `/tiles/contour-vector/` and `/tiles/bathymetry-vector/` are the vector tilesets, elevation and satellite are raster.
 function cannedTileJSON(url: string): Record<string, unknown> {
 	if (url.includes('/osm-vector/')) {
 		return { ...CANNED_TILEJSON, vector_layers: [{ id: 'water_polygons', fields: {} }] };
@@ -32,6 +32,9 @@ function cannedTileJSON(url: string): Record<string, unknown> {
 			maxzoom: 13,
 			vector_layers: [{ id: 'contours', fields: { ele: 'Number', level: 'Number' } }],
 		};
+	}
+	if (url.includes('/bathymetry-vector/')) {
+		return { ...CANNED_TILEJSON, maxzoom: 10, vector_layers: [{ id: 'bathymetry', fields: { min_depth: 'Number' } }] };
 	}
 	return CANNED_TILEJSON;
 }

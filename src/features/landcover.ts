@@ -1,7 +1,7 @@
 import type { StyleSpecification } from '../types/index.js';
 import type { TileSource } from '../options/index.js';
-import { buildSourceDescriptor, scaleValue } from '../lib/index.js';
-import { ownLayerOf } from './own-layer.js';
+import { scaleValue } from '../lib/index.js';
+import { addOwnSource, ownLayerOf } from './own-layer.js';
 
 // Land cover under OSM (https://github.com/versatiles-org/landcover-vectors#using-it-with-osm).
 //
@@ -50,7 +50,8 @@ export type LandcoverPlacement = {
 
 export function addLandcover(style: StyleSpecification, placement: LandcoverPlacement): void {
 	const { kinds, beforeId, source, osm } = placement;
-	const { id, extra, endsAt } = ownLayerOf(source, osm, SOURCE_LAYER, SOURCE_NAME, DEFAULT_MAXZOOM);
+	const own = ownLayerOf(source, osm, SOURCE_LAYER, SOURCE_NAME, DEFAULT_MAXZOOM);
+	const { id, endsAt } = own;
 
 	const fills = style.layers.flatMap((layer) => {
 		const layerKinds = kinds.get(layer.id);
@@ -71,9 +72,7 @@ export function addLandcover(style: StyleSpecification, placement: LandcoverPlac
 	// every group hidden: nothing reads the source, so a server without it shouldn't be asked for it
 	if (fills.length === 0) return;
 
-	if (extra) {
-		style.sources[id] = buildSourceDescriptor('vector', source, extra) as StyleSpecification['sources'][string];
-	}
+	addOwnSource(style, own, source);
 	style.layers.splice(
 		style.layers.findIndex((layer) => layer.id === beforeId),
 		0,

@@ -1,4 +1,6 @@
+import { buildSourceDescriptor } from '../lib/index.js';
 import { type FeatureLayerName, layerMaxzoomOf, type TileSource } from '../options/index.js';
+import type { StyleSpecification } from '../types/index.js';
 
 // Data drawn with OSM that comes either as a source of its own or merged into OSM's tiles, as one more
 // layer. The difference is what happens above its last zoom. MapLibre overzooms a whole source, not a
@@ -40,4 +42,10 @@ export function ownLayerOf(
 	// for tiles that don't exist instead of overzooming.
 	const stated = typeof source === 'string' && !source.includes('{z}');
 	return { id, extra: stated ? {} : { maxzoom: layerMaxzoom ?? tileJSON?.maxzoom ?? defaultMaxzoom } };
+}
+
+/** Adds the source of an `OwnLayer`, unless it is merged into OSM's, which the style has already. */
+export function addOwnSource(style: StyleSpecification, { id, extra }: OwnLayer, source: TileSource): void {
+	if (!extra) return;
+	style.sources[id] = buildSourceDescriptor('vector', source, extra) as StyleSpecification['sources'][string];
 }

@@ -16,6 +16,7 @@ describe('resolveOsmUrls', () => {
 			osm: 'https://tiles.versatiles.org/tiles/osm-vector/tiles.json',
 			landcover: 'https://tiles.versatiles.org/tiles/landcover-vector/tiles.json',
 			contours: 'https://tiles.versatiles.org/tiles/contour-vector/tiles.json',
+			bathymetry: 'https://tiles.versatiles.org/tiles/bathymetry-vector/tiles.json',
 			elevation: 'https://tiles.versatiles.org/tiles/elevation-raster/tiles.json',
 			glyphsPattern: 'https://tiles.versatiles.org/assets/glyphs/{fontstack}/{range}.pbf',
 			sprite: [{ id: 'base', url: 'https://tiles.versatiles.org/assets/sprites/base' }],

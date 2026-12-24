@@ -26,12 +26,14 @@ export type OsmUrlsOptions = {
 	landcover?: TileSource;
 	/** The contour lines `features.contours` draws: a source of their own or `osm`'s, like `landcover`. */
 	contours?: TileSource;
+	/** The water depths `features.bathymetry` draws: a source of their own or `osm`'s, like `landcover`. */
+	bathymetry?: TileSource;
 	elevation?: TileSource;
 	glyphsPattern?: string;
 	sprite?: SpriteEntries;
 };
 
-export type SatelliteUrlsOptions = Omit<OsmUrlsOptions, 'landcover'> & {
+export type SatelliteUrlsOptions = Omit<OsmUrlsOptions, 'landcover' | 'bathymetry'> & {
 	satellite?: TileSource;
 };
 
@@ -39,12 +41,13 @@ export type ResolvedOsmUrls = {
 	osm: TileSource;
 	landcover: TileSource;
 	contours: TileSource;
+	bathymetry: TileSource;
 	elevation: TileSource;
 	glyphsPattern: string;
 	sprite: SpriteEntries;
 };
 
-export type ResolvedSatelliteUrls = Omit<ResolvedOsmUrls, 'landcover'> & {
+export type ResolvedSatelliteUrls = Omit<ResolvedOsmUrls, 'landcover' | 'bathymetry'> & {
 	satellite: TileSource;
 };
 
@@ -118,7 +121,16 @@ export function resolveTileSource(base: string, value: TileSource | undefined, f
 export function resolveOsmUrls(urls?: OsmUrlsOptions, path = 'urls'): ResolvedOsmUrls {
 	checkKeys(
 		urls,
-		{ base: true, osm: true, landcover: true, contours: true, elevation: true, glyphsPattern: true, sprite: true },
+		{
+			base: true,
+			osm: true,
+			landcover: true,
+			contours: true,
+			bathymetry: true,
+			elevation: true,
+			glyphsPattern: true,
+			sprite: true,
+		},
 		path
 	);
 	const base = urls?.base ?? DEFAULT_BASE;
@@ -127,6 +139,7 @@ export function resolveOsmUrls(urls?: OsmUrlsOptions, path = 'urls'): ResolvedOs
 		osm,
 		landcover: resolveFeatureSource(base, urls?.landcover, osm, 'landcover', '/tiles/landcover-vector/tiles.json'),
 		contours: resolveContoursSource(base, urls?.contours, osm),
+		bathymetry: resolveFeatureSource(base, urls?.bathymetry, osm, 'bathymetry', '/tiles/bathymetry-vector/tiles.json'),
 		elevation: resolveTileSource(base, urls?.elevation, '/tiles/elevation-raster/tiles.json'),
 		glyphsPattern: resolveUrl(base, urls?.glyphsPattern ?? '/assets/glyphs/{fontstack}/{range}.pbf'),
 		sprite: resolveSprite(base, urls?.sprite ?? [{ id: 'base', url: '/assets/sprites/base' }]),

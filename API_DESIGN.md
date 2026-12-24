@@ -574,6 +574,7 @@ type OsmOptions = OsmOverlayOptions & {
     osm?: string | TileJSONSpecification; // defaults to "/tiles/osm-vector/tiles.json"
     landcover?: string | TileJSONSpecification; // defaults to "/tiles/landcover-vector/tiles.json"
     contours?: string | TileJSONSpecification; // defaults to "/tiles/contour-vector/tiles.json"
+    bathymetry?: string | TileJSONSpecification; // defaults to "/tiles/bathymetry-vector/tiles.json"
     elevation?: string | TileJSONSpecification; // defaults to "/tiles/elevation-raster/tiles.json"
     glyphsPattern?: string; // defaults to "/assets/glyphs/{fontstack}/{range}.pbf"
     sprite?: string | Array<{ id: string; url: string }>; // defaults to [{ id: "base", url: "/assets/sprites/base" }]
@@ -582,6 +583,7 @@ type OsmOptions = OsmOverlayOptions & {
     terrain?: boolean | { exaggeration?: number }; // exaggeration default: 1
     hillshade?: HillshadeOptions;
     contours?: boolean | { color?: string; opacity?: number; labels?: boolean }; // contour lines; default: false
+    bathymetry?: boolean; // the water depths of `urls.bathymetry`, in the ocean; default: false
     landcover?: boolean; // the land cover of `urls.landcover`, under OSM; default: false
     buildings?: 'flat' | 'extruded'; // default: 'flat'; extrusion opacity comes from `layers.buildings`
   };
@@ -641,6 +643,7 @@ osm.colors(palette: Palette): ResolvedColors
 osm.languages(tileJSON: TileJSONSpecification): string[]
 osm.supportsLandcover(tileJSON: TileJSONSpecification): boolean
 osm.supportsContours(tileJSON: TileJSONSpecification): boolean
+osm.supportsBathymetry(tileJSON: TileJSONSpecification): boolean
 osm.slots: {
   belowLabels:  string  // below text labels, above icons/symbols
   belowSymbols: string  // below all symbols, above streets
@@ -680,12 +683,12 @@ cover on its own or with other features, for `urls.landcover`, or merged into Sh
 Plain Shortbread and missing metadata count as `false`. The rule is the same for every feature and comes from
 the [feature tileset spec](https://docs.versatiles.org/compendium/specification_feature_tilesets#detecting-a-feature):
 
-- `vector_layers` has the feature's layer with all its required fields: `landcover` with `kind`, or
-  `contours` with `ele` and `level`; and
-- `tile_schema` is the feature's own (`versatiles/landcover@1.x`, `versatiles/contours@1.x`) or Shortbread's.
+- `vector_layers` has the feature's layer with all its required fields: `landcover` with `kind`,
+  `contours` with `ele` and `level`, or `bathymetry` with `min_depth`; and
+- `tile_schema` is the feature's own (`versatiles/landcover@1.x`, for example) or Shortbread's.
   If it is `other` or missing, the tileset needs Shortbread's `land` layer, or no layers but features.
 
-A source you name in `urls.landcover` or `urls.contours` is used as it is, without this check.
+A source you name in `urls.landcover`, `urls.contours` or `urls.bathymetry` is used as it is, without this check.
 
 `inlineSources` rejects when a source can't be fetched, so a server without the land cover needs
 `features.landcover: false`, or a `urls.landcover` that points elsewhere.
@@ -701,6 +704,16 @@ versatiles-rs writes it. Like the land cover it is a source of its own, `urls.co
 pass `urls.osm` a TileJSON that provides them, or the same URL twice. Merged lines
 fade out within one zoom after the last zoom of their layer, z13 if only a URL is given, unless that is the
 source's last zoom too. `osm.supportsContours(tileJSON)` tells whether a tileset has them either way.
+
+`features.bathymetry` shades the ocean by depth, on `osm()` only: one fill, `water-bathymetry`, right above
+`water-ocean` and below everything else. It starts from the ocean's colour, so theme, `colors.water`, opacity
+and recolouring carry over, and hiding `layers.water.ocean` hides it. Deeper water is darker, or lighter in dark themes
+whose water is lighter than the land, or black: it always moves away from the land, so that the coast stays visible.
+
+The tiles need a layer `bathymetry` with the shallow edge of each depth range as `min_depth`, in metres. Like the
+land cover it is a source of its own, `urls.bathymetry`, or merged into OSM's. The data is coarse, about 450 m, so
+the depths fade out over z12–14. Merged ones fade out within one zoom after the last zoom of their layer, z10 if
+only a URL is given. `osm.supportsBathymetry(tileJSON)` tells whether a tileset has them either way.
 
 Main-line rail fades in over z10–11, because the VersaTiles tiles mark service tracks with `service` from z10.
 They are built with the `early_attributes` experiment of planetiler-shortbread. Shortbread tiles built without it
@@ -922,14 +935,15 @@ Each builder takes the **same option vocabulary** as `osm()` — `theme`, `color
 `minimizeOptions`, `toCode`, `validateOptions`, `tileset`). The option names describe concepts rather than layers, so they
 survive the change of tileset. What differs is only what the tiles themselves can express:
 
-|                      | `osm()`               | `omt()`               | `protomaps()`                   |
-| -------------------- | --------------------- | --------------------- | ------------------------------- |
-| tile source option   | `urls.osm`            | `urls.omt`            | `urls.protomaps` — **required** |
-| default tileset      | tiles.versatiles.org  | tiles.openfreemap.org | none                            |
-| `features.landcover` | ✅ (`urls.landcover`) | ✗ rejected            | ✅ (its own `landcover` layer)  |
-| `features.contours`  | ✅ (`urls.contours`)  | ✗ rejected            | ✗ rejected                      |
-| `supportsLandcover`  | ✅                    | ✗                     | ✗                               |
-| max zoom             | 14                    | 14                    | 15                              |
+|                       | `osm()`                | `omt()`               | `protomaps()`                   |
+| --------------------- | ---------------------- | --------------------- | ------------------------------- |
+| tile source option    | `urls.osm`             | `urls.omt`            | `urls.protomaps` — **required** |
+| default tileset       | tiles.versatiles.org   | tiles.openfreemap.org | none                            |
+| `features.landcover`  | ✅ (`urls.landcover`)  | ✗ rejected            | ✅ (its own `landcover` layer)  |
+| `features.contours`   | ✅ (`urls.contours`)   | ✗ rejected            | ✗ rejected                      |
+| `features.bathymetry` | ✅ (`urls.bathymetry`) | ✗ rejected            | ✗ rejected                      |
+| `supportsLandcover`   | ✅                     | ✗                     | ✗                               |
+| max zoom              | 14                     | 14                    | 15                              |
 
 A concept a schema cannot express is an **unknown option key that throws**, never an option that
 silently does nothing — `omt({ features: { landcover: true } })` is an error naming the key.
