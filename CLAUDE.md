@@ -60,6 +60,7 @@ npm run vendor-schema -- shortbread --check   # also omt, protomaps; --write upd
 - **Every public type must be nameable.** `check-exports` fails if a public signature mentions a type the entries don't export.
 - **The CDN bundle has a gzip ceiling** (`GZIP_CEILING` in `scripts/browser-bundle.e2e.test.ts`). Lower it when the bundle shrinks, and don't raise it to get past an accidental import.
 - **Styles are validated against two specs**: the installed one, and `maplibre-gl-style-spec-min`, pinned to what MapLibre 5.5.0 ships. That alias holds the `maplibre-gl >=5.5.0` peer range true, so it's excluded from `npm run upgrade`. Change it only together with the peer range.
+- **`@maplibre/maplibre-gl-style-spec` stays on version 26.** Its types are part of our public API, and with version 27 `new Map({ style: osm() })` doesn't compile for users of MapLibre 6.0 to 6.20, which ship version 26. The other way round it compiles. `npm run upgrade` therefore keeps it within 26. Before raising it, compile a small project against the oldest MapLibre 6 with the packed tarball.
 - **Style snapshots cover shape only** (layer ids and types, source keys). A paint change passes them, so use `npm run compare -- --baseline` to see it.
 - **Unit tests are offline.** `vitest.setup.ts` stubs global `fetch` with canned TileJSON, keyed on the URL containing `/osm-vector/`, `/landcover-vector/`, `/contour-vector/` or `/bathymetry-vector/`.
 
