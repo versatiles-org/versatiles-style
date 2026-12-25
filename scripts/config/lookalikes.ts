@@ -398,6 +398,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	// style sheets define, assigned to our keys by hand. Where the two do not line up:
 	//  - a road has paler and stronger colours by zoom there; the keys take the ones of the close-up zooms.
 	//  - its cycle paths are blue but it has no cycle streets, so `transitCycle` is derived.
+	//  - its POI icons and names differ slightly; the keys take the icon's colour. Culture has the brown of
+	//    most other POIs, so `labelPoiCulture` follows.
 	classic: {
 		resembles: 'OpenStreetMap Carto',
 		dark: false,
@@ -449,6 +451,10 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadTertiaryBg: '#8F8F8F',
 			pathFoot: '#FA8072',
 			pathCycle: '#0000FF',
+			labelPoiFood: '#C77400',
+			labelPoiShop: '#AC39AC',
+			labelPoiHealth: '#BF0000',
+			labelPoiNature: '#0C8416',
 		},
 		// OpenStreetMap Carto: sparse dashes for foot and cycle paths, a closer one for steps.
 		lines: {
@@ -465,6 +471,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	//    So `roadTrunk` takes the motorway's colours; `roadPrimary` and `roadTertiary` follow by themselves.
 	//  - its paths are green in parks, for walking and cycling alike, and pale grey elsewhere. `pathFoot`
 	//    and `pathCycle` take the green of z15, measured on 2026-12-25 along OpenStreetMap's paths.
+	//  - its POIs are white icons on coloured pins, with names in a darker shade. The keys take the pin's
+	//    colour, measured on 2026-12-25. Its hotels are pink (#F748C7), which have no key of their own.
 	googol: {
 		resembles: 'Google Maps',
 		dark: false,
@@ -502,6 +510,12 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			boundaryDisputed: '#9AA0A6',
 			pathFoot: '#90D7BA',
 			pathCycle: '#90D7BA',
+			labelPoi: '#788F9B',
+			labelPoiFood: '#FF8024',
+			labelPoiShop: '#0497FF',
+			labelPoiHealth: '#F74854',
+			labelPoiCulture: '#B368FF',
+			labelPoiNature: '#18A774',
 		},
 	},
 	// Read by the importer from OpenFreeMap's Liberty style.
@@ -740,6 +754,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	//  - `natureGrass` is halfway between its grass (#CFECA8) and its much paler meadows (#E8F6D5).
 	//  - it outlines buildings with a hairline (#847676). Our outline is an offset shape, where that colour
 	//    is a heavy edge, so `buildingBg` is halfway between it and the building.
+	//  - food and most culture have the brown of its other POIs, so those two keys follow `labelPoi`.
+	//    `labelPoiNature` takes the green of its playgrounds and pitches; golf courses are darker there.
 	//  - its borders are hairlines, one for every level. Ours keep a quarter of their width: at the tenth
 	//    the importer reads for the country's, they are gone from the map.
 	classic2: {
@@ -795,6 +811,9 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadTertiaryBg: '#C6C68A',
 			pathFoot: '#FA8072',
 			pathCycle: '#0080FF',
+			labelPoiShop: '#993399',
+			labelPoiHealth: '#DA0092',
+			labelPoiNature: '#188B65',
 		},
 		lines: {
 			'roads.paths': [4, 2],
