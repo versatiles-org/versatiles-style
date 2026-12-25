@@ -1,5 +1,6 @@
 import type { LayerContext } from '../context.js';
 import * as b from '../../dsl/index.js';
+import { poiFades } from '../../cartography/index.js';
 
 // Point-of-interest icons for Protomaps — one layer, as in the OpenMapTiles port, keyed on `kind`.
 //
@@ -133,7 +134,6 @@ function buildIconMatch(): unknown {
 
 export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 	const iconColor = ctx.c.labelPoi.opaque();
-	const iconOpacity = ctx.c.labelPoi.alpha;
 
 	yield b.symbol('poi', {
 		sourceLayer: 'pois',
@@ -142,8 +142,7 @@ export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 		// z14+ as everywhere else.
 		minzoom: 14,
 		iconSize: { base: 2, stops: { 16: 0.4, 20: 1.2 } },
-		iconOpacity: { 16: 0, 17: iconOpacity },
-		textOpacity: { 18: 0, 18.5: iconOpacity },
+		...poiFades(ctx),
 		text: ctx.nameField,
 		size: { 17: 0, 18: 11, 22: 13 },
 		textAnchor: 'top',

@@ -1,5 +1,6 @@
 import type { LayerContext } from '../context.js';
 import * as b from '../../dsl/index.js';
+import { poiFades } from '../../cartography/index.js';
 
 // Point-of-interest icons for OpenMapTiles.
 //
@@ -213,7 +214,6 @@ export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 	// symbol `opacity` — which covers both the icon and the label, so they share the opaque `labelPoi`
 	// colour and the same alpha.
 	const iconColor = ctx.c.labelPoi.opaque();
-	const iconOpacity = ctx.c.labelPoi.alpha;
 
 	yield b.symbol('poi', {
 		sourceLayer: 'poi',
@@ -221,8 +221,7 @@ export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 		// OpenMapTiles serves `poi` from z11, but the icons are sized for z14+ exactly as in Shortbread.
 		minzoom: 14,
 		iconSize: { base: 2, stops: { 16: 0.4, 20: 1.2 } },
-		iconOpacity: { 16: 0, 17: iconOpacity },
-		textOpacity: { 18: 0, 18.5: iconOpacity },
+		...poiFades(ctx),
 		// Name label under the icon from z19+. `text-size` is 0 below z18 so the label adds no collision
 		// box at mid zoom, and an empty name renders nothing. Style block identical to the Shortbread
 		// module's — only the icon expression and the source-layer differ.

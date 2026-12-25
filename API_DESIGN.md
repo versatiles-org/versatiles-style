@@ -133,7 +133,7 @@ type LayerGroupOptions = {
   buildings?: boolean | number; // in `features.buildings: 'extruded'` mode this is the extrusion opacity (default 0.7)
   sites?: boolean | number; // schools, hospitals, parking, construction, etc.
   airport?: boolean | number; // runways, taxiways
-  pois?: boolean | number; // points of interest symbols
+  pois?: boolean | number | PoiStyle; // points of interest symbols
   boundaries?:
     | boolean
     | number
@@ -239,7 +239,33 @@ solid line has round caps and a dashed one butt caps, whatever its pattern: a ro
 dash by half a line width at both ends and would close the gaps. A `LineStyle` on any other group is an
 error, and so is a key it does not have — a border's casing is not a setting.
 
-`osm.resolveOptions()` writes these six out as `{ opacity, dashed, width }`, where every other group
+#### POIs from an earlier zoom
+
+`pois` takes a `PoiStyle` in place of the plain value, to show the icons earlier or later than usual:
+
+```ts
+type PoiStyle = {
+  opacity?: boolean | number; // as the plain value: false hides, a number in (0, 1] is the opacity
+  minZoom?: number; // the zoom at which the icons start to fade in, 0–22; default 16
+};
+```
+
+```ts
+osm({ layers: { pois: { minZoom: 14 } } }); // icons fade in over z14–15 instead of z16–17
+```
+
+- The styles draw POIs from z14, so `minZoom: 13` shows them fully from there on, and lower values change
+  nothing more.
+- MapLibre leaves out icons that would overlap, so in a dense city many of them only appear on zooming in.
+- The names still fade in at z18, because they take far more room, or two zooms after the icons if that is later.
+- It works in `osm()`, `omt()`, `protomaps()` and the overlay of `satellite()`. A scalar above it, such as
+  `layers: 0.5` or `icons: false`, sets the opacity only.
+- `osm.resolveOptions()` writes `pois` as `{ opacity, minZoom }` only where `minZoom` isn't 16, and as the plain
+  value otherwise.
+
+#### Resolved line styles
+
+`osm.resolveOptions()` writes the six line groups out as `{ opacity, dashed, width }`, where every other group
 resolves to a `boolean | number`. A UI that reads the resolved tree to show a switch or a slider per
 group reads `.opacity` for these.
 

@@ -20,6 +20,7 @@ import {
 	lineDefaults,
 	type LayerGroupOptions,
 	type ResolvedLineStyle,
+	type ResolvedPoiStyle,
 	type Palette,
 	type RecolorOptions,
 	type ResolvedText,
@@ -276,12 +277,14 @@ function minimizeLayers(layers: unknown, theme: ResolvedTheme, drawn?: LayerGrou
 	return styled.length === 0 ? minimal : withLineStyles(minimal, groups, styled, drawn);
 }
 
-type ResolvedTree = { [key: string]: GroupScalar | ResolvedLineStyle | ResolvedTree };
+type ResolvedTree = { [key: string]: GroupScalar | ResolvedLineStyle | ResolvedPoiStyle | ResolvedTree };
 /** What a line group sets beyond its visibility, where that is not what it would be anyway. */
-type LineDiff = { dashed?: boolean | number[]; width?: number };
+type LineDiff = { dashed?: boolean | number[]; width?: number; minZoom?: number };
 type Styled = { path: string[]; diff: LineDiff };
 const isLineStyle = (node: unknown): node is ResolvedLineStyle =>
 	typeof node === 'object' && node !== null && 'dashed' in node && 'opacity' in node;
+const isPoiStyle = (node: unknown): node is ResolvedPoiStyle =>
+	typeof node === 'object' && node !== null && 'minZoom' in node;
 const sameDash = (a: boolean | readonly number[], b: boolean | readonly number[]): boolean =>
 	Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((v, i) => v === b[i]) : a === b;
 
@@ -313,6 +316,10 @@ function splitLineStyles(
 			if (!sameDash(child.dashed, usual.dashed)) diff.dashed = child.dashed;
 			if (child.width !== usual.width) diff.width = child.width;
 			if (Object.keys(diff).length > 0) styled.push({ path: here, diff });
+		} else if (isPoiStyle(child)) {
+			// an object only where its zoom isn't the default, so there is always something to write
+			groups[key] = child.opacity;
+			if (child.opacity !== false) styled.push({ path: here, diff: { minZoom: child.minZoom } });
 		} else if (typeof child === 'object') {
 			const below = splitLineStyles(
 				child as ResolvedTree,
@@ -333,7 +340,7 @@ function splitLineStyles(
  * A line style is set on one group, so the branch above it can no longer be a single value: where the
  * collapse had folded it — `boundaries: 0.5`, or the whole of `layers` — it is spelled out again, each
  * group with the value the fold stood for, and only that far. Every line group sits one level below a
- * top-level group, which is all this has to reach.
+ * top-level group and `pois` is one itself, which is all this has to reach.
  */
 function withLineStyles(
 	minimal: GroupScalar | GroupTree | undefined,
@@ -347,6 +354,10 @@ function withLineStyles(
 		if (drawn !== undefined && drawnHere === undefined) continue;
 		const below = Array.isArray(drawnHere) ? undefined : drawnHere;
 		const own = styled.filter((line) => line.path[0] === key);
+		if (own.length > 0 && typeof group !== 'object') {
+			out[key] = group === true ? own[0].diff : { opacity: group, ...own[0].diff };
+			continue;
+		}
 		if (own.length === 0 || typeof group !== 'object') {
 			// untouched: whatever the plain minimisation made of this group
 			const kept = typeof minimal === 'object' ? minimal[key] : minimal === true ? undefined : minimal;

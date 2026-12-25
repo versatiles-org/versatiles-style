@@ -242,6 +242,9 @@ describe('osm.minimizeOptions', () => {
 			},
 		],
 		['icons alias', { layers: { icons: false, pois: true, transit: { rail: 0.5 } } }],
+		['pois from an earlier zoom', { layers: { pois: { minZoom: 14 } } }],
+		['pois from an earlier zoom in a dimmed map', { layers: { pois: { minZoom: 14, opacity: 0.5 }, buildings: 0.5 } }],
+		['hidden pois with a zoom', { layers: { pois: { minZoom: 14, opacity: false } } }],
 		['toggles on', { features: { terrain: true, hillshade: { exaggeration: 0.3 } }, light: { fixedToScreen: true } }],
 		['base and one url', { urls: { base: 'https://tiles.example.org', elevation: '/dem/tiles.json' } }],
 		['tint and blend without amount', { recolor: { tint: { color: '#00ff00' }, blend: {} } }],
@@ -278,6 +281,24 @@ describe('osm.minimizeOptions', () => {
 		const resolved = osm.resolveOptions(options);
 		same(osm(resolved), osm(options));
 		same(osm(osm.minimizeOptions(resolved)), osm(options));
+	});
+});
+
+describe('minimizeOptions: layers.pois.minZoom', () => {
+	it.each([
+		[{ pois: { minZoom: 14 } }, { pois: { minZoom: 14 } }],
+		[{ pois: { minZoom: 14, opacity: 0.5 } }, { pois: { opacity: 0.5, minZoom: 14 } }],
+		[
+			{ pois: { minZoom: 14 }, labels: false },
+			{ pois: { minZoom: 14 }, labels: false },
+		],
+		[{ pois: { minZoom: 16 } }, undefined],
+		[{ pois: { minZoom: 14, opacity: false } }, { pois: false }],
+	])('%o', (layers, minimal) => {
+		expect(osm.minimizeOptions({ layers } as OsmOptions).layers).toStrictEqual(minimal);
+		expect(osm.minimizeOptions(osm.resolveOptions({ layers } as OsmOptions)).layers).toStrictEqual(minimal);
+		const overlay = satellite.minimizeOptions({ osmOverlay: { layers } } as SatelliteOptions).osmOverlay;
+		expect(overlay).toStrictEqual(minimal && { layers: minimal });
 	});
 });
 

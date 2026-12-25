@@ -244,6 +244,26 @@ describe('resolveLayerGroups', () => {
 		expect(r.icons).toBe(true);
 	});
 
+	it('resolves pois to an object only where its minZoom differs from the default', () => {
+		const pois = (options: unknown) => resolveLayerGroups(options as never).pois;
+		expect(pois({ pois: { minZoom: 14 } })).toStrictEqual({ opacity: true, minZoom: 14 });
+		expect(pois({ pois: { minZoom: 14, opacity: 0.5 } })).toStrictEqual({ opacity: 0.5, minZoom: 14 });
+		expect(pois({ pois: { minZoom: 16, opacity: 0.5 } })).toBe(0.5);
+		expect(pois({ pois: {} })).toBe(true);
+		// the alias says how visible they are, not from where
+		expect(pois({ icons: false, pois: { minZoom: 14 } })).toStrictEqual({ opacity: false, minZoom: 14 });
+	});
+
+	it.each([
+		[{ minZoom: '14' }, 'pois.minZoom'],
+		[{ minZoom: 30 }, 'pois.minZoom'],
+		[{ minZoom: NaN }, 'pois.minZoom'],
+		[{ minzoom: 14 }, 'pois.minzoom'],
+		[{ opacity: 'x' }, 'pois.opacity'],
+	])('rejects pois: %o', (pois, path) => {
+		expect(() => resolveLayerGroups({ pois } as never)).toThrow(path);
+	});
+
 	// ── icons alias ────────────────────────────────────────────────────────────────
 
 	it('applies the icons alias to pois, markings and transit.stops', () => {

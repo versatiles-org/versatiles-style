@@ -9,3 +9,4 @@ export {
 export { emitRoads, type RoadVocabulary } from './roads.js';
 export { labelStyles, placeLabel, placeSecondary, type PlaceLabelDef } from './labels.js';
 export { transitStops, type StopDef } from './transitstops.js';
+export { poiFades } from './pois.js';

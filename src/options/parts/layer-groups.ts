@@ -1,4 +1,4 @@
-import { checkKeys, checkFinite, type KnownKeys } from './keys.js';
+import { checkKeys, checkFinite, checkRange, type KnownKeys } from './keys.js';
 import { describeValue, reportIssue } from './issues.js';
 
 /**
@@ -62,6 +62,23 @@ export function lineDefaults(preset?: LinePreset): Readonly<Record<string, Requi
 	);
 }
 
+/** How points of interest are drawn, in place of the plain `boolean | number`. */
+export type PoiStyle = {
+	/** As the plain value: `false` hides the POIs, a number in (0, 1] is their opacity. Default `true`. */
+	opacity?: boolean | number;
+	/**
+	 * The zoom at which the icons start to fade in; one zoom later they are fully visible. Default `16`.
+	 * The tiles have POIs from zoom 14, so `13` shows them fully from there on. Their names still fade in
+	 * at zoom 18, or two zooms after the icons if that is later.
+	 */
+	minZoom?: number;
+};
+
+export type ResolvedPoiStyle = Required<PoiStyle>;
+
+/** The zoom at which POI icons start to fade in unless `layers.pois.minZoom` says otherwise. */
+export const POI_MIN_ZOOM = 16;
+
 export type LayerGroupOptions = {
 	land?:
 		| boolean
@@ -117,7 +134,7 @@ export type LayerGroupOptions = {
 	buildings?: boolean | number;
 	sites?: boolean | number;
 	airport?: boolean | number;
-	pois?: boolean | number;
+	pois?: boolean | number | PoiStyle;
 	boundaries?:
 		| boolean
 		| number
@@ -191,7 +208,8 @@ export type ResolvedLayerGroups = {
 	buildings: boolean | number;
 	sites: boolean | number;
 	airport: boolean | number;
-	pois: boolean | number;
+	/** An object only where `minZoom` differs from its default, and the plain value otherwise. */
+	pois: boolean | number | ResolvedPoiStyle;
 	boundaries: {
 		country: ResolvedLineStyle;
 		state: ResolvedLineStyle;
@@ -298,6 +316,18 @@ function lineLeaf(
 		});
 	}
 	return { opacity: leaf(style.opacity, inherited, true, `${path}.opacity`), dashed, width };
+}
+
+function poiLeaf(opt: unknown, inherited: Scalar | undefined, path: string): Scalar | ResolvedPoiStyle {
+	if (opt === null || typeof opt !== 'object' || Array.isArray(opt)) return leaf(opt, inherited, true, path);
+	const { opacity: visible, minZoom } = opt as PoiStyle;
+	checkKeys(opt as PoiStyle, { opacity: true, minZoom: true }, path);
+	if (minZoom != null && typeof minZoom !== 'number') {
+		reportIssue({ path: `${path}.minZoom`, message: `expected a number, got ${describeValue(minZoom)}` });
+	}
+	checkRange(minZoom, 0, 22, `${path}.minZoom`);
+	const opacity = leaf(visible, inherited, true, `${path}.opacity`);
+	return typeof minZoom !== 'number' || minZoom === POI_MIN_ZOOM ? opacity : { opacity, minZoom };
 }
 
 // Resolve a single-level group whose children all default to visible. A scalar `opt` cascades to
@@ -452,7 +482,7 @@ export function resolveLayerGroups(
 		buildings: leaf(o.buildings, undefined, true, `${path}.buildings`),
 		sites: leaf(o.sites, undefined, true, `${path}.sites`),
 		airport: leaf(o.airport, undefined, true, `${path}.airport`),
-		pois: leaf(o.pois, icons, true, `${path}.pois`),
+		pois: poiLeaf(o.pois, icons, `${path}.pois`),
 		boundaries: {
 			country: boundary('country'),
 			state: boundary('state'),
