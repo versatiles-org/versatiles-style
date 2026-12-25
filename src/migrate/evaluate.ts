@@ -518,6 +518,35 @@ function dashOf({ layer, feature }: Drawn, zoom: number): Pick<ProbeReading, 'li
 	return { lineDash: dash, ...(byZoom && { lineDashByZoom: true }) };
 }
 
+/**
+ * How strongly `style` draws an icon for a symbol probe at `zoom`: the highest `icon-opacity` of the layers
+ * that draw one, 0 where none does. `readProbe` takes one zoom and leaves out a label that isn't visible
+ * there; this is for asking from which zoom the icon is.
+ */
+export function readIconOpacity(
+	style: StyleSpecification,
+	schemas: ReadonlyMap<string, SchemaName>,
+	probe: Probe,
+	zoom: number
+): number {
+	return quietly(() => {
+		let strongest = 0;
+		for (const layer of style.layers as Layer[]) {
+			if (layer.type !== 'symbol' || layer.layout?.['icon-image'] === undefined) continue;
+			const schema = layer.source === undefined ? undefined : schemas.get(layer.source);
+			if (schema === undefined || !isVisibleAtZoom(layer, zoom)) continue;
+			for (const source of probe.features[schema] ?? []) {
+				if (layer['source-layer'] !== source.sourceLayer) continue;
+				const feature = toEvalFeature(probe, source);
+				if (!passesFilter(layer, zoom, feature)) continue;
+				const opacity = evaluateProperty(layer, 'paint', 'icon-opacity', zoom, feature);
+				if (typeof opacity === 'number') strongest = Math.max(strongest, opacity);
+			}
+		}
+		return strongest;
+	});
+}
+
 function readSymbol(probe: Probe, zoom: number, matches: Match[]): ProbeReading | undefined {
 	for (let i = matches.length - 1; i >= 0; i--) {
 		const { layer, feature, source } = matches[i];

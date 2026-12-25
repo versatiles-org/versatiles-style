@@ -5,6 +5,7 @@ import {
 	DEFAULT_FONT_BOLD,
 	DEFAULT_FONT_REGULAR,
 	DEFAULT_LABEL_STYLES,
+	POI_MIN_ZOOM,
 	TEXT_TOPICS,
 	topicOf as labelStyleOf,
 	type IconOptions,
@@ -19,7 +20,8 @@ import {
 import type { HillshadeLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { StyleSpecification } from '../types/index.js';
 import { parseRGBA } from './calibrate.js';
-import { labelText, NAME_MARKER, type ProbeReading } from './evaluate.js';
+import { labelText, NAME_MARKER, readIconOpacity, type ProbeReading } from './evaluate.js';
+import { PROBES } from './probes.js';
 import { PADDING_PER_SPACING } from '../lib/index.js';
 import { colorDistance } from './math.js';
 import { diagnostic } from './diagnostics.js';
@@ -75,6 +77,38 @@ export function withExtrusionOpacity(
 	const rounded = Math.round(opacity * 20) / 20;
 	if (rounded <= 0 || rounded > 1 || rounded === EXTRUSION_OPACITY) return layers;
 	return { ...layers, buildings: rounded };
+}
+
+/** The zoom the target's POI layers start at, whatever `minZoom` says: the tiles have none below. */
+const POI_LAYER_ZOOM = 14;
+
+/**
+ * `layers` with `pois.minZoom` set where the style's POI icons start to show at another zoom than the
+ * target's.
+ *
+ * An icon that is there at once starts at that zoom, the same as one that fades in from it. Only at z14,
+ * where the target's layers begin, does it matter how strong it is already: the target then has to have
+ * started its own fade before, by as much of a zoom as the icon is visible.
+ */
+export function withPoiZoom(
+	layers: LayerGroupOptions,
+	style: StyleSpecification,
+	schemas: ReadonlyMap<string, SchemaName>
+): LayerGroupOptions {
+	const probe = PROBES.find(({ id }) => id === 'poi-amenity')!;
+	const opacityAt = (zoom: number) => readIconOpacity(style, schemas, probe, zoom);
+	const full = opacityAt(23.9);
+	if (full <= 0.01) return layers; // no icons, or none that stay: nothing to tell a start from
+	for (let tenth = POI_LAYER_ZOOM * 10; tenth <= 220; tenth++) {
+		const zoom = tenth / 10;
+		// just above it, because a fade is still at 0 where it starts
+		if (opacityAt(zoom + 0.01) <= 0) continue;
+		const visible = zoom === POI_LAYER_ZOOM ? Math.min(opacityAt(zoom) / full, 1) : 0;
+		const minZoom = Math.round((zoom - visible) * 10) / 10;
+		// Icons that start late can still be missing at the zoom the probe is read at, which reads as hidden.
+		return minZoom === POI_MIN_ZOOM ? layers : { ...layers, pois: { minZoom } };
+	}
+	return layers;
 }
 
 type Common = {

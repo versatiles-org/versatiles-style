@@ -13,7 +13,7 @@ import { PROBES, type Probe } from './probes.js';
 import { diagnostic } from './diagnostics.js';
 import { type OptionsGuess, type ReportBuilder, newReport, finish } from './derive-report.js';
 import { READABLE, osmTarget, satelliteTarget, modeOf, fitContent } from './derive-content.js';
-import { withExtrusionOpacity, deriveCommon, deriveSky, pick } from './derive-common.js';
+import { withExtrusionOpacity, withPoiZoom, deriveCommon, deriveSky, pick } from './derive-common.js';
 import { withLineStyles } from './derive-lines.js';
 
 /**
@@ -158,7 +158,8 @@ export function derive(
 			const target = satelliteTarget();
 			const fitted = fitContent(target, readings, schemas, report, 'light');
 			const read = (probe: Probe, zoom: number) => readProbe(style, schemas, probe, zoom);
-			const layers = withLineStyles(fitted.layers, target, fitted.theme, readings, read, report, 'osmOverlay.layers');
+			const drawn = withPoiZoom(fitted.layers, style, schemas);
+			const layers = withLineStyles(drawn, target, fitted.theme, readings, read, report, 'osmOverlay.layers');
 			options.osmOverlay = { theme: fitted.theme, colors: fitted.colors, layers, ...common.content };
 		}
 		const sky = deriveSky(style.sky, satellite(options).sky);
@@ -180,7 +181,7 @@ export function derive(
 			theme: fitted.theme,
 			colors: fitted.colors,
 			layers: withLineStyles(
-				withExtrusionOpacity(fitted.layers, readings, common.features),
+				withPoiZoom(withExtrusionOpacity(fitted.layers, readings, common.features), style, schemas),
 				target,
 				fitted.theme,
 				readings,

@@ -124,6 +124,44 @@ describe('deriveOptions — round trips through the package builders', () => {
 		});
 	});
 
+	describe('POIs from another zoom', () => {
+		it.each([13, 13.5, 14, 14.3, 15, 17, 17.5, 20])('recovers layers.pois.minZoom %d', (minZoom) => {
+			const layers = { pois: { minZoom } };
+			expect(osmOptions(deriveOptions(osm({ layers })))).toEqual({ layers });
+		});
+
+		it('recovers it from every builder', () => {
+			const layers = { pois: { minZoom: 14 } };
+			const overlay = satelliteOptions(deriveOptions(satellite({ osmOverlay: { layers } }))).osmOverlay;
+			expect(overlay).toMatchObject({ layers });
+			expect(osmOptions(deriveOptions(omt({ layers }))).layers).toMatchObject(layers);
+			expect(osmOptions(deriveOptions(protomaps({ layers, urls: { protomaps: PM_URL } }))).layers).toMatchObject(
+				layers
+			);
+		});
+
+		// below z14 the tiles have no POIs, so all these draw the same
+		it('reads a start before the tiles have POIs as 13', () => {
+			expect(osmOptions(deriveOptions(osm({ layers: { pois: { minZoom: 10 } } }))).layers).toEqual({
+				pois: { minZoom: 13 },
+			});
+		});
+
+		it.each([
+			[14, { pois: { minZoom: 13 } }],
+			[15, { pois: { minZoom: 15 } }],
+			[16, undefined],
+		])('reads POIs that are there at once from z%d', (minzoom, layers) => {
+			const style = osm();
+			for (const layer of style.layers) {
+				if (layer.type !== 'symbol' || !layer.id.startsWith('poi-')) continue;
+				layer.minzoom = minzoom;
+				layer.paint = { ...layer.paint, 'icon-opacity': 1 };
+			}
+			expect(osmOptions(deriveOptions(style)).layers).toEqual(layers);
+		});
+	});
+
 	it.each(['gray', 'toner', 'natural-dark', 'colorful-dark'] as const)('recognises the %s theme', (theme) => {
 		expect(osmOptions(deriveOptions(osm({ theme })))).toEqual({ theme });
 	});

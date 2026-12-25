@@ -1214,7 +1214,8 @@ through that model in one least-squares solve. The nearest palette becomes `them
 becomes a `colors` override only where it clearly differs from the palette. The calibration takes
 about half a second the first time, once per target and light or dark mode.
 
-**What else it reads:** layer groups the style does not draw (`layers: { pois: false }`), how the
+**What else it reads:** layer groups the style does not draw (`layers: { pois: false }`), the zoom its POI
+icons start to show at (`layers.pois.minZoom`, where it isn't this style's 16), how the
 borders and paths are dashed and how wide they are (`dashed` and `width` on the six
 [line groups](#line-styles), where the style differs from what the chosen theme draws: its pattern at
 the zoom read, or `false` for a solid line; its width as a multiple of this style's, compared at three
