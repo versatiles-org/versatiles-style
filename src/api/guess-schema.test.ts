@@ -153,6 +153,11 @@ describe('guessSchema() — Mapbox', () => {
 		).toBe('openmaptiles');
 	});
 
+	it("tells its hillshade from VersaTiles' by the fields", () => {
+		expect(schemaOf(vector([{ id: 'hillshade', fields: ['class', 'level'] }]))).toBe('mapbox');
+		expect(schemaOf(vector([{ id: 'hillshade', fields: ['shade'] }]))).toBeUndefined();
+	});
+
 	it('does not take an OpenMapTiles or a Protomaps tileset for it', () => {
 		expect(schemaOf(published(OMT_SCHEMA))).toBe('openmaptiles');
 		expect(schemaOf(published(OMT_SCHEMA, false))).toBe('openmaptiles');

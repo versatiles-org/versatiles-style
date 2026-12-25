@@ -8,11 +8,11 @@
 	"name": "Versatiles Hillshade Vectors",
 	"scheme": "xyz",
 	"tile_format": "application/vnd.mapbox-vector-tile",
-	"tile_schema": "other",
+	"tile_schema": "versatiles/hillshade@1.0",
 	"tile_type": "vector",
 	"tilejson": "3.0.0",
 	"tiles": ["/tiles/hillshade-vector/{z}/{x}/{y}"],
-	"type": "vector",
-	"vector_layers": [{ "fields": { "shade": "String" }, "id": "hillshade-vectors", "maxzoom": 12, "minzoom": 0 }],
+	"type": "overlay",
+	"vector_layers": [{ "fields": { "shade": "String" }, "id": "hillshade", "maxzoom": 12, "minzoom": 0 }],
 	"version": "0.0.1"
 }

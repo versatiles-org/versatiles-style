@@ -1045,7 +1045,8 @@ object — download one with [`fetchTileJSON()`](#fetchtilejsonurl-options-promi
 first. It never throws.
 
 It reads `vector_layers` and nothing else; `name` and `attribution` describe who built a tileset, not
-what is in it. A source-layer id only one schema uses counts for that schema. The ids several schemas
+what is in it. A source-layer id only one schema uses counts for that schema, except a `hillshade` with a `shade`: that is
+VersaTiles' `hillshade-vector`, not Mapbox's. The ids several schemas
 share — `boundaries`, `buildings` and `pois` (Shortbread and Protomaps), `landcover`, `landuse` and
 `water` (OpenMapTiles, Protomaps and Mapbox), `aeroway`, `building` and `waterway` (OpenMapTiles and
 Mapbox) — are decided by their `fields`: `class` against `kind`, `admin_level` against `kind_detail`,

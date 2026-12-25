@@ -77,6 +77,8 @@ function readLayers(vectorLayers: readonly unknown[]): Layer[] {
 function countsFor(schema: SchemaName, layer: Layer): boolean {
 	const own = SCHEMA_SIGNATURES[schema][layer.id];
 	if (own === undefined) return false;
+	// VersaTiles' own hillshade, which isn't a schema here. Mapbox's has a `class` instead.
+	if (layer.id === 'hillshade' && layer.fields.has('shade')) return false;
 	const sharing = SCHEMA_NAMES.filter((name) => SCHEMA_SIGNATURES[name][layer.id] !== undefined);
 	if (sharing.length === 1) return true;
 	const hasEvidence = (name: SchemaName) => SCHEMA_SIGNATURES[name][layer.id].some((f) => layer.fields.has(f));
