@@ -20,6 +20,9 @@ import type { Lookalike, LookalikeTheme } from '../lib/theme-types.js';
  * derived. To add one, run `guessOptions` on the style, paste its `colors` here, and name the theme
  * in `LookalikeTheme` and in `Palette`.
  *
+ * `positrino`, `positrino-dark` and `fnord` leave out the path colours of their maps, which on our parks, in
+ * nearly the same shade, would not show. There `pathFoot` and `pathCycle` are derived.
+ *
  * A `width` in `lines` is what the importer reads too: how wide that map draws the line, as a multiple of
  * how wide this style does, compared at three zooms.
  */
@@ -55,6 +58,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadSecondaryBg: '#D5D5D5',
 			natureGrass: '#ECEDE9',
 			naturePark: '#E6E9E5',
+			roadTertiary: '#FFFFFF',
+			roadTertiaryBg: '#D5D5D5',
 		},
 		// Positron draws paths as a solid line and state borders in an even dash.
 		lines: {
@@ -93,6 +98,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelHalo: '#000000C4',
 			roadSecondary: '#2A2A2A',
 			roadSecondaryBg: '#2A2A2A',
+			roadTertiary: '#2A2A2A',
+			roadTertiaryBg: '#2A2A2A',
 		},
 		// Dark Matter dashes its paths and state borders evenly.
 		lines: {
@@ -129,6 +136,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelHalo: '#1C2751C4',
 			roadSecondary: '#3C4357',
 			roadSecondaryBg: '#59678C',
+			roadTertiary: '#3C4357',
+			roadTertiaryBg: '#59678C',
 		},
 		// Fiord Color dashes its paths and state borders evenly.
 		lines: {
@@ -387,11 +396,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	},
 	// Not read by the importer: OpenStreetMap Carto is a CartoCSS style, so these are the colours its
 	// style sheets define, assigned to our keys by hand. Where the two do not line up:
-	//  - it colours trunk roads red and primary roads orange, and `roadTrunk` paints both. It takes
-	//    the primary orange, which is most of what it paints.
-	//  - its foot and cycle paths are thin dashed lines in salmon and blue. Ours are filled, where those
-	//    colours flood a city centre, so `transitFoot` takes its pedestrian-area fill and `transitCycle`
-	//    is derived.
+	//  - a road has paler and stronger colours by zoom there; the keys take the ones of the close-up zooms.
+	//  - its cycle paths are blue but it has no cycle streets, so `transitCycle` is derived.
 	classic: {
 		resembles: 'OpenStreetMap Carto',
 		dark: false,
@@ -423,8 +429,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadStreetBg: '#BBBBBB',
 			roadMotorway: '#E892A2',
 			roadMotorwayBg: '#DC2A67',
-			roadTrunk: '#FCD6A4',
-			roadTrunkBg: '#A06B00',
+			roadTrunk: '#F9B29C',
+			roadTrunkBg: '#C84E2F',
 			transitRail: '#707070',
 			transitSubway: '#999999',
 			transitFoot: '#DDDDE8',
@@ -437,6 +443,12 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelWater: '#4D80B3',
 			roadSecondary: '#F7FABF',
 			roadSecondaryBg: '#707D05',
+			roadPrimary: '#FCD6A4',
+			roadPrimaryBg: '#A06B00',
+			roadTertiary: '#FFFFFF',
+			roadTertiaryBg: '#8F8F8F',
+			pathFoot: '#FA8072',
+			pathCycle: '#0000FF',
 		},
 		// OpenStreetMap Carto: sparse dashes for foot and cycle paths, a closer one for steps.
 		lines: {
@@ -449,7 +461,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	// colours of each feature in screenshots of the map at eight places, taken on 2026-10-05. Where the
 	// two do not line up:
 	//  - its minor roads have no casing, so `roadStreetBg` takes the road's own colour.
-	//  - its footpaths are thin dashed lines; ours are filled, so `transitFoot` stays close to the land.
+	//  - its footpaths are thin dashed lines whose colour was not measured, so `pathFoot` is derived.
 	googol: {
 		resembles: 'Google Maps',
 		dark: false,
@@ -523,6 +535,10 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelSymbol: '#2E5A80',
 			labelPoi: '#666666',
 			labelWater: '#74AEE9',
+			roadTertiary: '#FFEEAA',
+			roadTertiaryBg: '#E9AC77',
+			pathFoot: '#FFFFFF',
+			pathCycle: '#FFFFFF',
 		},
 		// OSM Liberty: a tight dash for paths, a long one for state borders.
 		lines: {
@@ -537,8 +553,6 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	// what the importer derives from it, which is the palette value our own layers need to come out as
 	// Mapbox draws them. Where the importer has to settle several Mapbox colours on one of our keys, the
 	// key takes the one that covers most of what it paints, read off the style directly:
-	//  - `roadTrunk` paints trunk and primary roads. Mapbox draws trunks yellow (#F7E06E) and primary
-	//    roads white; the importer's fit lands between them. It takes the white.
 	//  - `roadStreet` also paints runways, and `transitRail` aerialways, each in a colour of its own on
 	//    that map; the fit is a blend no road or rail there has. They take the street's and the rail's.
 	//  - `labelPoi`: Mapbox colours its POI labels by category. One key cannot, so it is derived.
@@ -572,7 +586,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadStreetBg: '#D1D6E0',
 			roadMotorway: '#FFB366',
 			roadMotorwayBg: '#F6F7F9',
-			roadTrunk: '#FFFFFF',
+			roadTrunk: '#F7E06E',
 			roadTrunkBg: '#D1D6E0',
 			roadSecondary: '#FFFFFF',
 			roadSecondaryBg: '#D1D6E0',
@@ -586,6 +600,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelHalo: '#FFFFFFEA',
 			labelHousenumber: '#8E817B',
 			labelWater: '#47AADC',
+			roadPrimary: '#FFFFFF',
+			roadPrimaryBg: '#D1D6E0',
 		},
 		// Mapbox Streets, at the zooms the importer reads them: a tight dash for paths, short rungs for
 		// steps, long dash short dash for state borders.
@@ -637,8 +653,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	//  - its road classes are street, arterial, major road, highway and controlled-access highway.
 	//    Arterials are white like streets, so they take `roadSecondary`; major roads and highways are
 	//    the same orange and take `roadTrunk`; controlled-access highways take `roadMotorway`.
-	//  - its trails are dashed lines in a green of their own (#98B38F). `transitFoot` also fills
-	//    pedestrian streets and plazas, which it draws near-white, so that key is derived.
+	//  - its trails are green for walking and cycling alike. Pedestrian streets and plazas are near-white
+	//    there, so `transitFoot` is derived.
 	//  - it has no farmland of its own. Rendered from its own tiles over rural Brandenburg (four places,
 	//    z9, z11 and z13), it draws its grass land cover on 43–67% of what OpenStreetMap has as farmland
 	//    and plain land on 23–46%. `natureAgriculture` is the two mixed in that proportion — about two
@@ -690,6 +706,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelSymbol: '#056FC0',
 			labelHousenumber: '#5F5F70',
 			labelWater: '#1F4980',
+			pathFoot: '#98B38F',
+			pathCycle: '#98B38F',
 		},
 		// Bing Maps' borders, as its tiles give them around Berlin and its style draws them at z10–z13.
 		// A state border is a 1–1.5px line in 6px dashes and 3px gaps: half our width, and — a pattern
@@ -709,12 +727,9 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	// (https://vector.openstreetmap.org/styles/svwd/svwd03style.json, 2026-12-23). Its tiles are ours, so
 	// most colours are the ones it states for the same kinds. Where the two do not line up:
 	//  - it fills beach, rock and wetland with patterns; the keys take each pattern's mean over the land.
-	//  - `roadTrunk` paints trunk and primary roads. Both have the same fill there, but trunks a dark red
-	//    casing (#800000) and primary roads a pink one. `roadTrunkBg` takes the pink, as most are primary.
-	//  - tertiary roads are pale yellow there (#F8F8BA) and have no key of their own here; they are white.
-	//  - its paths have a colour per type: footways salmon, cycleways #0080FF, paths and tracks black. Our
-	//    two keys also fill pedestrian and cycle streets, so, as in `classic`, `transitFoot` takes the
-	//    pedestrian street's fill and `transitCycle` is derived.
+	//  - its paths have a colour per type: footways salmon, cycleways blue, paths, steps and tracks black.
+	//    `pathFoot` takes the salmon, as most are footways. It has no cycle streets, so `transitCycle` is
+	//    derived.
 	//  - buildings and parks are translucent there (#BCA9A9 at 50%, #B6FDB6 at 60%); the keys take the
 	//    colour that shows. For buildings see `bingo`; `naturePark` also fills gardens, at full strength.
 	//  - `natureGrass` is halfway between its grass (#CFECA8) and its much paler meadows (#E8F6D5).
@@ -755,7 +770,7 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadMotorway: '#89A4CB',
 			roadMotorwayBg: '#7788A1',
 			roadTrunk: '#DD9F9F',
-			roadTrunkBg: '#C57B7E',
+			roadTrunkBg: '#800000',
 			roadSecondary: '#F9D6AA',
 			roadSecondaryBg: '#CCA16A',
 			transitRail: '#999999',
@@ -769,6 +784,12 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			labelPoi: '#734A08',
 			labelHousenumber: '#444444',
 			labelWater: '#6699CC',
+			roadPrimary: '#DD9F9F',
+			roadPrimaryBg: '#C57B7E',
+			roadTertiary: '#F8F8BA',
+			roadTertiaryBg: '#C6C68A',
+			pathFoot: '#FA8072',
+			pathCycle: '#0080FF',
 		},
 		lines: {
 			'roads.paths': [4, 2],
