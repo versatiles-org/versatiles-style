@@ -1902,7 +1902,7 @@ an error naming its v6 theme.
 
 **Colour keys were renamed.** v5's 41 `colors` keys became 45: 7 kept their name
 (`boundary`, `building`, `glacier`, `label`, `labelHalo`, `land`, `water`), 34 gained a group prefix, and 4 are new
-(`background`, `siteSports`, `labelHousenumber`, `labelWater`). Nine more have been added since, `roadPrimary`, `roadSecondary` and `roadTertiary` with their `Bg` keys, `pathFoot`, `pathCycle` and `contour`, for 54 in all. A v5 colour key that is not renamed is rejected with an error naming its v6 key.
+(`background`, `siteSports`, `labelHousenumber`, `labelWater`). Fourteen more have been added since, `roadPrimary`, `roadSecondary` and `roadTertiary` with their `Bg` keys, `pathFoot`, `pathCycle`, `contour` and the five `labelPoi…` categories, for 59 in all. A v5 colour key that is not renamed is rejected with an error naming its v6 key.
 
 | v5             | v6                  |
 | -------------- | ------------------- |
