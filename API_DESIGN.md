@@ -424,16 +424,24 @@ type ColorsOptions = {
   roadStreetBg?: string; // local street casing
   roadMotorway?: string; // motorway fill
   roadMotorwayBg?: string; // motorway casing
-  roadTrunk?: string; // trunk, primary fill
-  roadTrunkBg?: string; // trunk, primary casing
-  roadSecondary?: string; // secondary fill — the trunk colour in every built-in palette
-  roadSecondaryBg?: string; // secondary casing
+  roadTrunk?: string; // trunk fill
+  roadTrunkBg?: string; // trunk casing
+  roadPrimary?: string; // primary fill; follows roadTrunk
+  roadPrimaryBg?: string; // primary casing; follows roadTrunkBg
+  roadSecondary?: string; // secondary fill; follows roadTrunk
+  roadSecondaryBg?: string; // secondary casing; follows roadTrunkBg
+  roadTertiary?: string; // tertiary fill; follows roadStreet
+  roadTertiaryBg?: string; // tertiary casing; follows roadStreetBg
 
   // transit  (transit*)
   transitRail?: string; // railways (main, light rail, tram)
   transitSubway?: string; // subways
-  transitCycle?: string; // cycleways
-  transitFoot?: string; // pedestrian streets and plazas; footways, paths and steps as a slightly darker dashed line
+  transitCycle?: string; // cycle streets
+  transitFoot?: string; // pedestrian streets and plazas
+
+  // paths  (path*)
+  pathFoot?: string; // the line of footways, paths and steps; follows transitFoot, a little stronger
+  pathCycle?: string; // the line of cycleways; follows transitCycle, a little stronger
 
   // boundaries  (boundary*)
   boundary?: string; // country and state boundaries
@@ -465,6 +473,20 @@ type RecolorOptions = {
   blend?: { color?: string; amount?: number }; // amount 0–1; default: 0.5; color default: #ff0000
 };
 ```
+
+**Keys that follow another one.** Eight keys were split off from an older one and follow it until you set them:
+`colors: { roadTrunk: 'red' }` also colours primary and secondary roads, and `transitFoot` also colours the lines of
+footways. A path's line is then drawn 15% darker than the key it follows (lighter in a dark theme), because that key is
+the pale fill of a pedestrian street. A key you set is drawn exactly as given. Where a theme has a colour of its own
+for such a key, it keeps it only as long as the key it follows has the theme's colour too.
+
+```ts
+osm({ colors: { roadTrunk: '#C00' } }); // trunk, primary and secondary roads
+osm({ colors: { roadTrunk: '#C00', roadPrimary: '#FA0' } }); // primary roads apart
+osm({ colors: { pathFoot: '#FA8072' } }); // salmon footpaths, pedestrian streets as they were
+```
+
+In Shortbread tiles, primary and secondary ramps share a layer, which takes the primary colours.
 
 ### Atmosphere & lighting
 
@@ -1873,7 +1895,7 @@ an error naming its v6 theme.
 
 **Colour keys were renamed.** v5's 41 `colors` keys became 45: 7 kept their name
 (`boundary`, `building`, `glacier`, `label`, `labelHalo`, `land`, `water`), 34 gained a group prefix, and 4 are new
-(`background`, `siteSports`, `labelHousenumber`, `labelWater`). Three more have been added since, `roadSecondary`, `roadSecondaryBg` and `contour`, for 48 in all. A v5 colour key that is not renamed is rejected with an error naming its v6 key.
+(`background`, `siteSports`, `labelHousenumber`, `labelWater`). Nine more have been added since, `roadPrimary`, `roadSecondary` and `roadTertiary` with their `Bg` keys, `pathFoot`, `pathCycle` and `contour`, for 54 in all. A v5 colour key that is not renamed is rejected with an error naming its v6 key.
 
 | v5             | v6                  |
 | -------------- | ------------------- |

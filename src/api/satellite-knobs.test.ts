@@ -145,7 +145,7 @@ describe('satellite() knob: osmOverlay', () => {
 	});
 
 	it('keeps an achromatic palette achromatic', () => {
-		// `gray` is chroma 0 across all 48 of its colours. A label the theme cannot account for — the
+		// `gray` is chroma 0 across all of its colours. A label the theme cannot account for — the
 		// hardcoded `#8FC1ED` water blue this replaced — makes the overlay the only coloured thing on
 		// an explicitly colourless map.
 		for (const theme of ['gray', 'gray-dark'] as const) {
@@ -318,7 +318,7 @@ describe('satellite() knob: urls', () => {
 
 describe('satellite() static properties', () => {
 	it('satellite.colorKeys mirrors the osm color keys', () => {
-		expect(satellite.colorKeys).toHaveLength(48);
+		expect(satellite.colorKeys).toHaveLength(54);
 	});
 
 	it('satellite.slots exposes the raster/symbol/label anchors', () => {

@@ -4,6 +4,8 @@ import { getLayerGroupMap, type LayerGroupMap } from '../shortbread/index.js';
 import { PALETTES, getPaletteColors, isDarkPalette } from '../themes/index.js';
 import {
 	colorOptionsKeys,
+	FOLLOWS,
+	resolveColors,
 	resolveSatellite,
 	type ColorsOptions,
 	type LayerGroupOptions,
@@ -288,7 +290,9 @@ export function fitContent(
 			continue;
 		}
 		const estimate = solved.colors.get(key)!;
-		const distance = colorDistance(estimate, parseRGBA(palette[key]));
+		// what the key would be if left out: a key that follows another one has moved with it
+		const unset = FOLLOWS[key] ? resolveColors(theme, colors)[key] : palette[key];
+		const distance = colorDistance(estimate, parseRGBA(unset));
 		const threshold = overrideDistance(solved.residual.get(key)!);
 		const confidence = round2(Math.min(1, evidence / FULL_EVIDENCE));
 		if (distance > threshold) {
@@ -306,11 +310,11 @@ export function fitContent(
 			report.say(
 				diagnostic(
 					'color.lowConfidence',
-					`the ${key} colour was estimated at ${toHex(estimate)} but kept at the palette's ${palette[key]}`,
+					`the ${key} colour was estimated at ${toHex(estimate)} but kept at the palette's ${unset}`,
 					{
 						key,
 						estimate: toHex(estimate),
-						paletteColor: palette[key],
+						paletteColor: unset,
 						distance: round2(distance),
 						threshold: round2(threshold),
 						evidenceShare: round2(Math.min(1, evidence / FULL_EVIDENCE)),

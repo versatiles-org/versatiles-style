@@ -17,7 +17,11 @@ import {
 	TEXT_GROUPS,
 	TEXT_TOPICS,
 	topicOf,
+	FOLLOWS,
 	lineDefaults,
+	resolveColors,
+	type ColorsOptions,
+	type ResolvedColors,
 	type LayerGroupOptions,
 	type ResolvedLineStyle,
 	type ResolvedPoiStyle,
@@ -132,8 +136,21 @@ export function minimizeThemed<T extends { theme?: ThemeOptions }>(
 ): T {
 	const { theme: raw, ...rest } = options;
 	const theme = resolveTheme(raw, defaultPalette);
-	const defaults = defaultsFor(theme) as { text?: ResolvedText };
-	const input = rest as { text?: TextOptions; recolor?: RecolorOptions; layers?: unknown; urls?: unknown };
+	const defaults = defaultsFor(theme) as { text?: ResolvedText; colors?: ResolvedColors };
+	const input = rest as {
+		colors?: ColorsOptions;
+		text?: TextOptions;
+		recolor?: RecolorOptions;
+		layers?: unknown;
+		urls?: unknown;
+	};
+
+	// A key that follows another one is left out where it has the colour it would follow, not the theme's.
+	if (defaults.colors && input.colors) {
+		for (const [key, followed] of Object.entries(FOLLOWS) as [keyof ColorsOptions, keyof ColorsOptions][]) {
+			defaults.colors[key] = resolveColors(theme, { [followed]: input.colors[followed] })[key];
+		}
+	}
 
 	const text = defaults.text && minimizeText(input.text, defaults.text);
 	const recolor = input.recolor;

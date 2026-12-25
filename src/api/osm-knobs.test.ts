@@ -764,9 +764,9 @@ describe('osm() static properties', () => {
 		]);
 	});
 
-	it('osm.colorKeys has 48 unique keys', () => {
-		expect(osm.colorKeys).toHaveLength(48);
-		expect(new Set(osm.colorKeys).size).toBe(48);
+	it('osm.colorKeys has 54 unique keys', () => {
+		expect(osm.colorKeys).toHaveLength(54);
+		expect(new Set(osm.colorKeys).size).toBe(54);
 	});
 
 	it('osm.slots exposes the four stable beforeId anchors', () => {

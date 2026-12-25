@@ -4,10 +4,11 @@ import type { Palette, ResolvedColors } from '../options/index.js';
 // costs nothing, but `colorOptionsKeys` is a value, and taking it from the barrel closes a runtime loop
 // that surfaces as `TypeError: mapTopics is not a function` from a module initialiser in
 // `options/osm-overlay.ts`, nowhere near here.
-import { colorOptionsKeys } from './color-keys.js';
+import { colorOptionsKeys, FOLLOWS, type ColorsOptions } from './color-keys.js';
+import { Color } from '../color/index.js';
 
 // The key list is a leaf of its own (see `color-keys.ts`); this is its front door for the rest of the tree.
-export { colorOptionsKeys, type ColorsOptions } from './color-keys.js';
+export { colorOptionsKeys, FOLLOWS, type ColorsOptions } from './color-keys.js';
 import { COLORFUL } from './colorful.js';
 import { LINE_PRESETS, TABLES } from './tables.js';
 
@@ -47,9 +48,9 @@ export const PALETTES: ReadonlyArray<Palette> = Object.freeze([
  * The colour table of a palette.
  *
  * `colorful` is the hand-written reference (`colorful.ts`); the other nine are derived from it and
- * stored in `tables.ts` as one string each — the 48 colours of `colorOptionsKeys`, in that order,
- * comma-separated and without their `#`. Writing them as objects cost 5.4 KB in the browser bundle for
- * nothing but the same 47 identifiers repeated nine times; this form is a tenth of that.
+ * stored in `tables.ts` as one string each — the colours of `colorOptionsKeys`, in that order,
+ * comma-separated and without their `#`, empty where a key has the colour it follows. Writing them as objects cost 5.4 KB in the browser bundle for
+ * nothing but the same identifiers repeated nine times; this form is a tenth of that.
  *
  * Decoding is cheap and the result is not cached: every caller here — `resolveColors`, the palette
  * search in `deriveOptions` — copies or reshapes the table anyway, so a shared frozen object would buy
@@ -61,9 +62,27 @@ export const PALETTES: ReadonlyArray<Palette> = Object.freeze([
  * process, and every derived table with it, since all nine are generated from this one.
  */
 export function getPaletteColors(palette: Palette): ResolvedColors {
-	if (palette === 'colorful') return { ...COLORFUL };
-	const values = TABLES[palette].split(',');
-	return Object.fromEntries(colorOptionsKeys.map((key, index) => [key, `#${values[index]}`])) as ResolvedColors;
+	const values = palette === 'colorful' ? undefined : TABLES[palette].split(',');
+	const colors: ColorsOptions = {};
+	colorOptionsKeys.forEach((key, index) => {
+		const own = values ? values[index] && `#${values[index]}` : COLORFUL[key];
+		colors[key] = own || followedColor(key, colors, palette);
+	});
+	return colors as ResolvedColors;
+}
+
+/**
+ * The colour a key of `FOLLOWS` takes from the key it follows.
+ *
+ * The same colour, except for paths: the keys they follow fill pedestrian and cycle streets and are light,
+ * and a thin line in a light colour would not show on a light land. So a path is drawn a little stronger.
+ */
+export function followedColor(key: keyof ColorsOptions, colors: ColorsOptions, palette: Palette): string {
+	const color = colors[FOLLOWS[key]!]!;
+	if (!key.startsWith('path')) return color;
+	return Color.parse(color)
+		.blend(0.15, Color.parse(isDarkPalette(palette) ? '#fff' : '#000'))
+		.asHex();
 }
 
 /**

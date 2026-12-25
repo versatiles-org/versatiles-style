@@ -124,6 +124,24 @@ describe('deriveOptions — round trips through the package builders', () => {
 		});
 	});
 
+	describe('colours of keys that follow another one', () => {
+		it.each([
+			// following, so the older key says it all
+			[{ roadTrunk: '#3355CC' }],
+			[{ transitFoot: '#77AA55' }],
+			// set apart
+			[{ roadPrimary: '#3355CC', roadTertiary: '#AA2288', pathFoot: '#0044AA', pathCycle: '#CC3300' }],
+			// the older key changed, and the split one still in the theme's colour
+			[{ roadTrunk: '#3355CC', roadPrimary: '#FFEEAA' }],
+		] as ColorsOptions[][])('recovers %o', (colors) => {
+			const guessed = osmOptions(deriveOptions(osm({ colors }))).colors ?? {};
+			expect(Object.keys(guessed).sort()).toEqual(Object.keys(colors).sort());
+			for (const [key, value] of Object.entries(colors)) {
+				expect(colorDistance(parseRGBA(guessed[key as keyof ColorsOptions]!), parseRGBA(value)), key).toBeLessThan(3);
+			}
+		});
+	});
+
 	describe('POIs from another zoom', () => {
 		it.each([13, 13.5, 14, 14.3, 15, 17, 17.5, 20])('recovers layers.pois.minZoom %d', (minZoom) => {
 			const layers = { pois: { minZoom } };
@@ -1107,7 +1125,7 @@ describe('a style on Mapbox tiles', () => {
 			).toBeLessThan(8);
 		near('water', '#3366CC');
 		near('roadMotorway', '#FF8844');
-		near('roadTrunk', '#FFEE99');
+		near('roadPrimary', '#FFEE99');
 		near('boundary', '#666688');
 		near('label', '#112233');
 	});

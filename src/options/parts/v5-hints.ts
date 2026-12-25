@@ -1,4 +1,4 @@
-import { colorOptionsKeys } from '../../themes/index.js';
+import { colorOptionsKeys, FOLLOWS } from '../../themes/index.js';
 
 /*
  * The v6 names of options that existed in v5, so an unknown-key error can say what to use instead.
@@ -20,8 +20,7 @@ const NOT_RENAMED = new Set([
 	'labelHousenumber',
 	'labelWater',
 	'siteSports',
-	'roadSecondary',
-	'roadSecondaryBg',
+	...Object.keys(FOLLOWS),
 ]);
 const GROUPS = ['nature', 'area', 'site', 'road', 'transit', 'boundary', 'label'];
 

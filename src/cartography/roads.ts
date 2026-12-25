@@ -181,13 +181,15 @@ function classColors(
 	vocab: RoadVocabulary
 ): { main: Color; casing: Color } {
 	if (base === 'motorway') return { main: c.roadMotorway, casing: c.roadMotorwayBg };
-	// Secondary roads have keys of their own, which every built-in palette sets to the trunk colours;
-	// they exist for the themes that tell the two apart. `arterial`, the merged primary and secondary
-	// ramp, stays with the trunk colours.
+	// Primary, secondary and tertiary roads have keys of their own, which follow the trunk's and the
+	// street's unless a theme tells them apart. `arterial`, the merged primary and secondary ramp, takes
+	// the primary's.
+	if (base === 'trunk') return { main: c.roadTrunk, casing: c.roadTrunkBg };
 	if (base === 'secondary') return { main: c.roadSecondary, casing: c.roadSecondaryBg };
-	if (YELLOW.has(base)) return { main: c.roadTrunk, casing: c.roadTrunkBg };
+	if (YELLOW.has(base)) return { main: c.roadPrimary, casing: c.roadPrimaryBg };
+	if (base === 'tertiary') return { main: c.roadTertiary, casing: c.roadTertiaryBg };
 	// Pedestrian streets are drawn in the lavender foot color; service/bus in a faint off-white with a
-	// slightly lighter casing. Everything else (tertiary/residential/unclassified/livingstreet/track)
+	// slightly lighter casing. Everything else (residential/unclassified/livingstreet/track)
 	// is a plain white minor road with the warm-grey street casing.
 	if (base === 'pedestrian') return { main: c.transitFoot, casing: c.roadStreetBg };
 	if (isServiceLike(base, vocab))
@@ -213,7 +215,8 @@ function streetLineStyle(
 	if (isOutline) {
 		r.color = casing;
 		// Bridges lighten the white-minor / pedestrian casing to a neutral grey.
-		if (prefix === 'bridge-' && !isYellow && !isServiceLike(base, vocab)) r.color = c.roadStreet.blend(0.15, fg);
+		if (prefix === 'bridge-' && !isYellow && !isServiceLike(base, vocab))
+			r.color = (base === 'tertiary' ? main : c.roadStreet).blend(0.15, fg);
 	} else {
 		r.color = main;
 		// Pedestrian streets are lavender only on the surface; on bridges they render white.
@@ -259,11 +262,6 @@ function bicycleStyle(ctx: LayerContext, base: string, vocab: RoadVocabulary): b
 	};
 }
 
-// How far a path's line is darkened from its colour key. The key is the walkable-surface colour — it
-// also fills pedestrian streets and tints plazas, so it is light — and a thin line in a light colour
-// on a light land would not show.
-const WAY_CONTRAST = 0.15;
-
 // Path-class ways (footway/steps/path/cycleway): a thin line with no casing, dashed unless
 // `layers.roads.*.dashed` says otherwise — as nearly every other map draws them; a path is not a road,
 // and drawn as a filled, cased line it read as one. 1px until z15, 4px at z18 and 6px at z20 — Mapbox
@@ -279,8 +277,7 @@ const WAY_DASHES = { footway: [1.5, 0.75], paths: [1.5, 0.75], steps: [0.5, 0.25
 
 function wayStyle(ctx: LayerContext, t: string, isOutline: boolean): b.StyleProps | null {
 	if (isOutline) return null;
-	const { c, fg } = ctx;
-	const fill = t === 'cycleway' ? c.transitCycle : c.transitFoot;
+	const { c } = ctx;
 	// path and cycleway are one group, `roads.paths`
 	const group = t === 'footway' || t === 'steps' ? t : 'paths';
 	const { dashed } = ctx.layers.roads[group];
@@ -289,7 +286,7 @@ function wayStyle(ctx: LayerContext, t: string, isOutline: boolean): b.StyleProp
 			? { lineCap }
 			: { lineCap: 'butt', lineDasharray: [...(dashed === true ? WAY_DASHES[group] : dashed)] };
 	return {
-		color: fill.blend(WAY_CONTRAST, fg),
+		color: t === 'cycleway' ? c.pathCycle : c.pathFoot,
 		lineJoin,
 		...line,
 		size: { 13: 0, 14: 1, 15: 1, 18: 4, 20: 6 },

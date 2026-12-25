@@ -38,6 +38,7 @@
  * exist to avoid.
  */
 
+import { FOLLOWS, followedColor } from '../../src/themes/index.js';
 import { Color } from '../../src/color/index.js';
 import { osm } from '../../src/index.js';
 import { isDashPattern, lineDefaults, type Palette, type ResolvedColors } from '../../src/options/index.js';
@@ -49,9 +50,10 @@ import type { Adjustment, Fix, Group, LightTheme, Lookalike, LookalikeTheme, The
  * Keys no fix can reach, because they are not derived through a contrast target.
  *
  * `land` and `background` are settled before the loop — they are what everything else is measured
- * against — and `labelHalo` is flat white or black at colorful's alpha, with no solve to bend.
+ * against — and `labelHalo` is flat white or black at colorful's alpha, with no solve to bend. A key of
+ * `FOLLOWS` takes the colour of the key it follows, which is the one to fix.
  */
-const UNFIXABLE: ReadonlySet<string> = new Set(['land', 'background', 'labelHalo']);
+const UNFIXABLE: ReadonlySet<string> = new Set(['land', 'background', 'labelHalo', ...Object.keys(FOLLOWS)]);
 
 const NEUTRAL: Required<Adjustment> = Object.freeze({ lightness: 1, chroma: 1, blend: 0 });
 
@@ -158,7 +160,6 @@ const CASINGS: Record<string, string> = {
 	roadStreet: 'roadStreetBg',
 	roadMotorway: 'roadMotorwayBg',
 	roadTrunk: 'roadTrunkBg',
-	roadSecondary: 'roadSecondaryBg',
 };
 
 // ── colour math ───────────────────────────────────────────────────────────────
@@ -358,7 +359,10 @@ function derive(
 
 	// water before `labelWater`, casings before the roads drawn on them
 	const first = ['water', ...Object.values(CASINGS)];
-	const keys = [...first, ...osm.colorKeys.filter((k) => !first.includes(k) && k !== 'land' && k !== 'background')];
+	const keys = [
+		...first,
+		...osm.colorKeys.filter((k) => !first.includes(k) && !(k in FOLLOWS) && k !== 'land' && k !== 'background'),
+	];
 
 	for (const key of keys) {
 		const group = groupOf(key);
@@ -433,6 +437,9 @@ function derive(
 			}
 		}
 		out[key] = color.asHex();
+	}
+	for (const key of Object.keys(FOLLOWS) as (keyof ResolvedColors)[]) {
+		out[key] = pins?.pinned[key] ?? followedColor(key, out, name);
 	}
 	return Object.fromEntries(osm.colorKeys.map((k) => [k, out[k]]));
 }

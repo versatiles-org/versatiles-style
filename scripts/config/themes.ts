@@ -96,8 +96,6 @@ export const FIXES: readonly Fix[] = [
 			'roadMotorwayBg',
 			'roadTrunk',
 			'roadTrunkBg',
-			'roadSecondary',
-			'roadSecondaryBg',
 			'transitRail',
 			'transitSubway',
 		],
