@@ -94,7 +94,17 @@ export type ColorsOptions = {
 	labelHalo?: string;
 	labelShield?: string;
 	labelSymbol?: string;
+	/** Every POI's icon and name, and the colour the five categories below follow. */
 	labelPoi?: string;
+	/** Restaurants, cafés and bars. Follows `labelPoi` unless set, as do the next four. */
+	labelPoiFood?: string;
+	labelPoiShop?: string;
+	/** Doctors, hospitals and pharmacies. */
+	labelPoiHealth?: string;
+	/** Museums, theatres, monuments and other sights. */
+	labelPoiCulture?: string;
+	/** Parks, playgrounds, sports and camp sites. */
+	labelPoiNature?: string;
 	labelHousenumber?: string;
 	/** Lake, sea and river names — a darkened water tone, so they read as water, not as places. */
 	labelWater?: string;
@@ -121,4 +131,9 @@ export const FOLLOWS: Readonly<Partial<Record<keyof ColorsOptions, keyof ColorsO
 	roadTertiaryBg: 'roadStreetBg',
 	pathFoot: 'transitFoot',
 	pathCycle: 'transitCycle',
+	labelPoiFood: 'labelPoi',
+	labelPoiShop: 'labelPoi',
+	labelPoiHealth: 'labelPoi',
+	labelPoiCulture: 'labelPoi',
+	labelPoiNature: 'labelPoi',
 };

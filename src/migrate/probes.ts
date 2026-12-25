@@ -54,9 +54,9 @@ export type Probe = {
 	 * ("styles select this differently"), `variants` is several things the target has one setting for
 	 * ("the source is finer-grained than we are"). Only the second is a loss worth reporting.
 	 *
-	 * Shortbread's POI layer is coarser than OpenMapTiles' by design, so an OMT style that colours shops
-	 * and hotels differently from restaurants has three colours for one `colors.labelPoi`, and without
-	 * these two of them would never be read at all.
+	 * The target has a colour for five categories of POIs and one for the rest, so an OpenMapTiles style that
+	 * colours hotels differently from town halls has two colours for one `colors.labelPoi`, and without
+	 * these one of them would never be read at all.
 	 */
 	readonly variants?: Readonly<Partial<Record<SchemaName, readonly ProbeFeature[]>>>;
 };
@@ -342,24 +342,44 @@ const SCHEMA_PROBES: readonly Probe[] = [
 		openmaptiles: f('housenumber', { housenumber: '12' }),
 		protomaps: f('buildings', { kind: 'address', addr_housenumber: '12' }),
 	}),
+	probe('poi-amenity', 'symbol', 19, {
+		shortbread: f('pois', { amenity: 'restaurant' }),
+		openmaptiles: f('poi', { class: 'restaurant', subclass: 'restaurant' }, { layer: 'poi' }),
+		protomaps: f('pois', { kind: 'restaurant' }, { layer: 'poi' }),
+	}),
+	probe('poi-shop', 'symbol', 19, {
+		shortbread: f('pois', { shop: 'supermarket' }),
+		openmaptiles: f('poi', { class: 'shop', subclass: 'supermarket' }, { layer: 'poi' }),
+		protomaps: f('pois', { kind: 'supermarket' }, { layer: 'poi' }),
+	}),
+	probe('poi-health', 'symbol', 19, {
+		shortbread: f('pois', { amenity: 'hospital' }, { layer: 'poi-amenity' }),
+		openmaptiles: f('poi', { class: 'hospital', subclass: 'hospital' }, { layer: 'poi' }),
+		protomaps: f('pois', { kind: 'hospital' }, { layer: 'poi' }),
+	}),
+	probe('poi-culture', 'symbol', 19, {
+		shortbread: f('pois', { historic: 'castle' }, { layer: 'poi-historic' }),
+		openmaptiles: f('poi', { class: 'castle', subclass: 'castle' }, { layer: 'poi' }),
+		protomaps: f('pois', { kind: 'castle' }, { layer: 'poi' }),
+	}),
+	probe('poi-nature', 'symbol', 19, {
+		shortbread: f('pois', { leisure: 'playground' }, { layer: 'poi-leisure' }),
+		openmaptiles: f('poi', { class: 'playground', subclass: 'playground' }, { layer: 'poi' }),
+		protomaps: f('pois', { kind: 'playground' }, { layer: 'poi' }),
+	}),
 	probe(
-		'poi-amenity',
+		'poi-other',
 		'symbol',
 		19,
 		{
-			shortbread: f('pois', { amenity: 'restaurant' }),
-			openmaptiles: f('poi', { class: 'restaurant', subclass: 'restaurant' }, { layer: 'poi' }),
-			protomaps: f('pois', { kind: 'restaurant' }, { layer: 'poi' }),
+			shortbread: f('pois', { amenity: 'townhall' }, { layer: 'poi-amenity' }),
+			openmaptiles: f('poi', { class: 'town_hall', subclass: 'townhall' }, { layer: 'poi' }),
+			protomaps: f('pois', { kind: 'townhall' }, { layer: 'poi' }),
 		},
 		{
-			// A shop, a hotel and a park are three `class` values in OpenMapTiles and three layers in the
-			// target — all drawn in the one `labelPoi` colour. A style that tells them apart has to be
-			// asked about each, or the difference is never read.
-			openmaptiles: [
-				f('poi', { class: 'shop', subclass: 'supermarket' }, { layer: 'poi' }),
-				f('poi', { class: 'lodging', subclass: 'hotel' }, { layer: 'poi' }),
-				f('poi', { class: 'park', subclass: 'park' }, { layer: 'poi' }),
-			],
+			// OpenMapTiles has a class for hotels, the target draws them like every POI without a category.
+			// A style that tells them apart has to be asked about them, or the difference is never read.
+			openmaptiles: [f('poi', { class: 'lodging', subclass: 'hotel' }, { layer: 'poi' })],
 		}
 	),
 	probe('symbol-transit-bus', 'symbol', 17, {

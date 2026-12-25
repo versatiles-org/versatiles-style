@@ -291,7 +291,7 @@ export function fitContent(
 		}
 		const estimate = solved.colors.get(key)!;
 		// what the key would be if left out: a key that follows another one has moved with it
-		const unset = FOLLOWS[key] ? resolveColors(theme, colors)[key] : palette[key];
+		const unset = FOLLOWS[key] ? resolveColors(theme, colors, 'colors', palette)[key] : palette[key];
 		const distance = colorDistance(estimate, parseRGBA(unset));
 		const threshold = overrideDistance(solved.residual.get(key)!);
 		const confidence = round2(Math.min(1, evidence / FULL_EVIDENCE));

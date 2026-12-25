@@ -131,6 +131,9 @@ describe('deriveOptions — round trips through the package builders', () => {
 			[{ transitFoot: '#77AA55' }],
 			// set apart
 			[{ roadPrimary: '#3355CC', roadTertiary: '#AA2288', pathFoot: '#0044AA', pathCycle: '#CC3300' }],
+			[{ labelPoi: '#3355CC' }],
+			[{ labelPoiFood: '#CC6600', labelPoiShop: '#9933AA', labelPoiHealth: '#CC0022' }],
+			[{ labelPoi: '#3355CC', labelPoiCulture: '#774411', labelPoiNature: '#118844' }],
 			// the older key changed, and the split one still in the theme's colour
 			[{ roadTrunk: '#3355CC', roadPrimary: '#FFEEAA' }],
 		] as ColorsOptions[][])('recovers %o', (colors) => {
@@ -774,7 +777,7 @@ describe('deriveOptions — foreign styles', () => {
 		});
 
 		// Overpaint and collapse are different losses and are named differently. This is collapse: the
-		// source tells POI classes apart, the target draws them through one `colors.labelPoi`, and the
+		// source tells hotels from town halls, the target draws both in `colors.labelPoi`, and the
 		// layers never meet — none of them overpaints another, so `color.conflict` is silent by design.
 		it('reports features the target cannot tell apart, separately from overpaint', () => {
 			const poi = (id: string, cls: string, color: string) => ({
@@ -791,8 +794,8 @@ describe('deriveOptions — foreign styles', () => {
 				sources: { omt: { type: 'vector', url: 'https://example.org/t.json' } },
 				layers: [
 					{ id: 'bg', type: 'background', paint: { 'background-color': '#ffffff' } },
-					poi('poi-restaurant', 'restaurant', '#d35400'),
-					poi('poi-shop', 'shop', '#8e44ad'),
+					poi('poi-restaurant', 'restaurant', '#8e44ad'),
+					poi('poi-town-hall', 'town_hall', '#d35400'),
 					poi('poi-lodging', 'lodging', '#16a085'),
 				],
 			} as unknown as StyleSpecification);
@@ -800,10 +803,12 @@ describe('deriveOptions — foreign styles', () => {
 			const collapsed = byCode(guess.report.diagnostics, 'color.collapsed')[0];
 			expect(collapsed?.optionPath).toBe('colors.labelPoi');
 			expect(collapsed?.data.chosen).toBe('#D35400');
-			expect(collapsed?.data.observed.map((o) => o.color)).toEqual(['#D35400', '#8E44AD', '#16A085']);
+			expect(collapsed?.data.observed.map((o) => o.color)).toEqual(['#D35400', '#16A085']);
 			// named by what tells them apart, without the props every POI carries
-			expect(collapsed?.data.observed[1].feature).toBe('class=shop subclass=supermarket');
-			expect(collapsed?.data.observed[1].layers).toEqual(['poi-shop']);
+			expect(collapsed?.data.observed[1].feature).toBe('class=lodging subclass=hotel');
+			expect(collapsed?.data.observed[1].layers).toEqual(['poi-lodging']);
+			// a category with a key of its own is no loss
+			expect(osmOptions(guess).colors?.labelPoiFood).toBe('#8E44AD');
 
 			// the classes never draw the same feature, so nothing was overpainted
 			expect(byCode(guess.report.diagnostics, 'color.conflict')).toEqual([]);

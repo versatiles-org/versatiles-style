@@ -21,7 +21,7 @@ const paint = (s: StyleSpecification, id: string): Record<string, unknown> =>
 const hasFills = (s: StyleSpecification): boolean => s.layers.some((l) => l.type === 'fill');
 
 // The overlay's label treatment is asserted as a rule rather than as fixed hex — see
-// `overlayLabelColors` in `options/osm-overlay.ts`. These mirror its thresholds.
+// `overlayColors` in `options/osm-overlay.ts`. These mirror its thresholds.
 const LABEL_LIGHTNESS = 0.92;
 const HALO_LIGHTNESS = 0.15;
 const WATER_LIGHTNESS = 0.85;
@@ -318,7 +318,7 @@ describe('satellite() knob: urls', () => {
 
 describe('satellite() static properties', () => {
 	it('satellite.colorKeys mirrors the osm color keys', () => {
-		expect(satellite.colorKeys).toHaveLength(54);
+		expect(satellite.colorKeys).toHaveLength(59);
 	});
 
 	it('satellite.slots exposes the raster/symbol/label anchors', () => {

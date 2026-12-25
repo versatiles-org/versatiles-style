@@ -13,6 +13,8 @@ export type ExpStops = { base: number; stops: Record<number, number> };
 
 /** A scalar, linear zoom-stops `{ z: value }`, or exponential zoom-stops `{ base, stops }`. */
 export type SizeValue = number | Record<number, number> | ExpStops;
+/** An expression that yields a colour or an opacity, passed on as it is. */
+type Expression = readonly unknown[];
 type ColorValue = Color | string;
 
 /** A built layer plus its semantic group path (e.g. 'roads.streets.residential'); the
@@ -22,7 +24,7 @@ export type TaggedLayer = { layer: MaplibreLayer; group?: string };
 // Style overrides authored as camelCase keys; each is mapped to its MapLibre paint/layout
 // property (per layer type) by the PROPERTY_DEFS table below.
 export type StyleProps = {
-	color?: ColorValue | Record<number, ColorValue>;
+	color?: ColorValue | Expression | Record<number, ColorValue>;
 	size?: SizeValue;
 	opacity?: number | Record<number, number>;
 	image?: unknown;
@@ -43,11 +45,11 @@ export type StyleProps = {
 	textAnchor?: string;
 	textOffset?: [number, number];
 	textPadding?: number;
-	textOpacity?: number | Record<number, number>;
+	textOpacity?: number | Record<number, number | Expression>;
 	textOptional?: boolean;
 	symbolPlacement?: string;
 	iconSize?: SizeValue;
-	iconOpacity?: number | Record<number, number>;
+	iconOpacity?: number | Record<number, number | Expression>;
 	iconKeepUpright?: boolean;
 	iconAnchor?: string;
 	iconOptional?: boolean;
@@ -92,62 +94,61 @@ export type BuildOpts = StyleProps & StructuralProps;
 // Scoped to exactly the keys the builders support.
 
 type PropParent = 'layer' | 'layout' | 'paint';
-type PropValueType = 'color' | 'plain';
-type PropDef = { parent: PropParent; types: string; key: string; short?: string; valueType: PropValueType };
+type PropDef = { parent: PropParent; types: string; key: string; short?: string };
 
 const PROPERTY_DEFS: PropDef[] = [
 	// layer
-	{ parent: 'layer', types: 'background,fill,fill-extrusion,line,symbol', key: 'minzoom', valueType: 'plain' },
-	{ parent: 'layer', types: 'background,fill,fill-extrusion,line,symbol', key: 'maxzoom', valueType: 'plain' },
+	{ parent: 'layer', types: 'background,fill,fill-extrusion,line,symbol', key: 'minzoom' },
+	{ parent: 'layer', types: 'background,fill,fill-extrusion,line,symbol', key: 'maxzoom' },
 	// layout — line
-	{ parent: 'layout', types: 'line', key: 'line-cap', valueType: 'plain' },
-	{ parent: 'layout', types: 'line', key: 'line-join', valueType: 'plain' },
+	{ parent: 'layout', types: 'line', key: 'line-cap' },
+	{ parent: 'layout', types: 'line', key: 'line-join' },
 	// layout — symbol
-	{ parent: 'layout', types: 'symbol', key: 'icon-anchor', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'icon-image', short: 'image', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'icon-keep-upright', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'icon-optional', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'icon-size', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'symbol-placement', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'text-anchor', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'text-field', short: 'text', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'text-offset', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'text-optional', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'text-padding', valueType: 'plain' },
-	{ parent: 'layout', types: 'symbol', key: 'text-size', short: 'size', valueType: 'plain' },
+	{ parent: 'layout', types: 'symbol', key: 'icon-anchor' },
+	{ parent: 'layout', types: 'symbol', key: 'icon-image', short: 'image' },
+	{ parent: 'layout', types: 'symbol', key: 'icon-keep-upright' },
+	{ parent: 'layout', types: 'symbol', key: 'icon-optional' },
+	{ parent: 'layout', types: 'symbol', key: 'icon-size' },
+	{ parent: 'layout', types: 'symbol', key: 'symbol-placement' },
+	{ parent: 'layout', types: 'symbol', key: 'text-anchor' },
+	{ parent: 'layout', types: 'symbol', key: 'text-field', short: 'text' },
+	{ parent: 'layout', types: 'symbol', key: 'text-offset' },
+	{ parent: 'layout', types: 'symbol', key: 'text-optional' },
+	{ parent: 'layout', types: 'symbol', key: 'text-padding' },
+	{ parent: 'layout', types: 'symbol', key: 'text-size', short: 'size' },
 	// paint — background
-	{ parent: 'paint', types: 'background', key: 'background-color', short: 'color', valueType: 'color' },
-	{ parent: 'paint', types: 'background', key: 'background-opacity', short: 'opacity', valueType: 'plain' },
-	{ parent: 'paint', types: 'background', key: 'background-pattern', short: 'image', valueType: 'plain' },
+	{ parent: 'paint', types: 'background', key: 'background-color', short: 'color' },
+	{ parent: 'paint', types: 'background', key: 'background-opacity', short: 'opacity' },
+	{ parent: 'paint', types: 'background', key: 'background-pattern', short: 'image' },
 	// paint — fill
-	{ parent: 'paint', types: 'fill', key: 'fill-antialias', valueType: 'plain' },
-	{ parent: 'paint', types: 'fill', key: 'fill-color', short: 'color', valueType: 'color' },
-	{ parent: 'paint', types: 'fill', key: 'fill-opacity', short: 'opacity', valueType: 'plain' },
-	{ parent: 'paint', types: 'fill', key: 'fill-outline-color', valueType: 'color' },
-	{ parent: 'paint', types: 'fill', key: 'fill-pattern', short: 'image', valueType: 'plain' },
-	{ parent: 'paint', types: 'fill', key: 'fill-translate', valueType: 'plain' },
+	{ parent: 'paint', types: 'fill', key: 'fill-antialias' },
+	{ parent: 'paint', types: 'fill', key: 'fill-color', short: 'color' },
+	{ parent: 'paint', types: 'fill', key: 'fill-opacity', short: 'opacity' },
+	{ parent: 'paint', types: 'fill', key: 'fill-outline-color' },
+	{ parent: 'paint', types: 'fill', key: 'fill-pattern', short: 'image' },
+	{ parent: 'paint', types: 'fill', key: 'fill-translate' },
 	// paint — fill-extrusion
-	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-base', valueType: 'plain' },
-	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-color', short: 'color', valueType: 'color' },
-	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-height', valueType: 'plain' },
-	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-opacity', short: 'opacity', valueType: 'plain' },
+	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-base' },
+	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-color', short: 'color' },
+	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-height' },
+	{ parent: 'paint', types: 'fill-extrusion', key: 'fill-extrusion-opacity', short: 'opacity' },
 	// paint — line
-	{ parent: 'paint', types: 'line', key: 'line-blur', valueType: 'plain' },
-	{ parent: 'paint', types: 'line', key: 'line-color', short: 'color', valueType: 'color' },
-	{ parent: 'paint', types: 'line', key: 'line-dasharray', valueType: 'plain' },
-	{ parent: 'paint', types: 'line', key: 'line-gap-width', valueType: 'plain' },
-	{ parent: 'paint', types: 'line', key: 'line-opacity', short: 'opacity', valueType: 'plain' },
-	{ parent: 'paint', types: 'line', key: 'line-pattern', short: 'image', valueType: 'plain' },
-	{ parent: 'paint', types: 'line', key: 'line-width', short: 'size', valueType: 'plain' },
+	{ parent: 'paint', types: 'line', key: 'line-blur' },
+	{ parent: 'paint', types: 'line', key: 'line-color', short: 'color' },
+	{ parent: 'paint', types: 'line', key: 'line-dasharray' },
+	{ parent: 'paint', types: 'line', key: 'line-gap-width' },
+	{ parent: 'paint', types: 'line', key: 'line-opacity', short: 'opacity' },
+	{ parent: 'paint', types: 'line', key: 'line-pattern', short: 'image' },
+	{ parent: 'paint', types: 'line', key: 'line-width', short: 'size' },
 	// paint — symbol
-	{ parent: 'paint', types: 'symbol', key: 'icon-color', short: 'color', valueType: 'color' },
-	{ parent: 'paint', types: 'symbol', key: 'icon-opacity', short: 'opacity', valueType: 'plain' },
-	{ parent: 'paint', types: 'symbol', key: 'text-color', short: 'color', valueType: 'color' },
-	{ parent: 'paint', types: 'symbol', key: 'text-halo-color', valueType: 'color' },
-	{ parent: 'paint', types: 'symbol', key: 'text-opacity', short: 'opacity', valueType: 'plain' },
+	{ parent: 'paint', types: 'symbol', key: 'icon-color', short: 'color' },
+	{ parent: 'paint', types: 'symbol', key: 'icon-opacity', short: 'opacity' },
+	{ parent: 'paint', types: 'symbol', key: 'text-color', short: 'color' },
+	{ parent: 'paint', types: 'symbol', key: 'text-halo-color' },
+	{ parent: 'paint', types: 'symbol', key: 'text-opacity', short: 'opacity' },
 ];
 
-type PropTarget = { key: string; parent: PropParent; valueType: PropValueType };
+type PropTarget = { key: string; parent: PropParent };
 
 // `${layerType}/${key|short}` → target property descriptors (a symbol `color`/`opacity` hits two).
 const PROPERTY_LOOKUP = new Map<string, PropTarget[]>();
@@ -155,7 +156,7 @@ for (const def of PROPERTY_DEFS) {
 	for (const type of def.types.split(',')) {
 		for (const name of def.short ? [def.key, def.short] : [def.key]) {
 			const lookupKey = type + '/' + name;
-			const target: PropTarget = { key: def.key, parent: def.parent, valueType: def.valueType };
+			const target: PropTarget = { key: def.key, parent: def.parent };
 			const list = PROPERTY_LOOKUP.get(lookupKey);
 			if (list) list.push(target);
 			else PROPERTY_LOOKUP.set(lookupKey, [target]);
@@ -167,7 +168,8 @@ for (const def of PROPERTY_DEFS) {
 
 type RuleValue = boolean | number | object | string;
 
-function processColor(value: RuleValue): string {
+function processColor(value: RuleValue): RuleValue {
+	if (Array.isArray(value)) return value;
 	if (typeof value === 'string') value = Color.parse(value);
 	if (value instanceof Color) return value.asString();
 	throw new Error(`build.processColor: expected a color string or Color, got ${typeof value}`);
@@ -240,17 +242,10 @@ function applyProps(layer: MaplibreLayer, props: StyleProps): void {
 		const ruleKey = camelToKebab(camelKey);
 		const defs = PROPERTY_LOOKUP.get(layer.type + '/' + ruleKey);
 		if (!defs) continue;
-		for (const def of defs) {
-			let value: RuleValue;
-			switch (def.valueType) {
-				case 'color':
-					value = processExpression(raw as RuleValue, processColor);
-					break;
-				default:
-					value = processExpression(raw as RuleValue, def.key.endsWith('-opacity') ? roundOpacity : undefined);
-					break;
-			}
-			assign(layer, def.parent, def.key, value);
+		for (const { key, parent } of defs) {
+			// every property that takes a colour is named so
+			const convert = key.endsWith('-color') ? processColor : key.endsWith('-opacity') ? roundOpacity : undefined;
+			assign(layer, parent, key, processExpression(raw as RuleValue, convert));
 		}
 	}
 }

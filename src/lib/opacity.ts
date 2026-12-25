@@ -26,7 +26,8 @@ function scaleOpacity(value: unknown, factor: number): unknown {
 	if (Array.isArray(value) && value[0] === 'interpolate') {
 		const scaled = value.slice();
 		for (let i = 4; i < scaled.length; i += 2) {
-			if (typeof scaled[i] === 'number') scaled[i] = (scaled[i] as number) * factor;
+			const output = scaled[i];
+			scaled[i] = typeof output === 'number' ? output * factor : ['*', output, factor];
 		}
 		return scaled;
 	}

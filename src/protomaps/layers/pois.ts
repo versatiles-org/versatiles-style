@@ -1,6 +1,6 @@
 import type { LayerContext } from '../context.js';
 import * as b from '../../dsl/index.js';
-import { poiFades } from '../../cartography/index.js';
+import { poiPaint, type PoiCategories } from '../../cartography/index.js';
 
 // Point-of-interest icons for Protomaps — one layer, as in the OpenMapTiles port, keyed on `kind`.
 //
@@ -132,9 +132,16 @@ function buildIconMatch(): unknown {
 	return ['match', ['get', 'kind'], ...cases, ''];
 }
 
-export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
-	const iconColor = ctx.c.labelPoi.opaque();
+/** The colour category of each kind, as Shortbread's POIs have it; the rest take `labelPoi`. */
+export const CATEGORIES: PoiCategories = {
+	Food: 'restaurant fast_food cafe bar pub biergarten',
+	Shop: 'supermarket bakery butcher alcohol clothes hairdresser laundry florist books jewelry shoes optician marketplace',
+	Health: 'pharmacy doctors dentist veterinary hospital',
+	Culture: 'library theatre cinema artwork monument castle zoo viewpoint nightclub',
+	Nature: 'picnic_site playground pitch stadium swimming_pool dog_park camp_site',
+};
 
+export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 	yield b.symbol('poi', {
 		sourceLayer: 'pois',
 		filter: ['in', ['get', 'kind'], ['literal', DRAWN_KINDS]],
@@ -142,7 +149,7 @@ export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 		// z14+ as everywhere else.
 		minzoom: 14,
 		iconSize: { base: 2, stops: { 16: 0.4, 20: 1.2 } },
-		...poiFades(ctx),
+		...poiPaint(ctx, 'kind', CATEGORIES),
 		text: ctx.nameField,
 		size: { 17: 0, 18: 11, 22: 13 },
 		textAnchor: 'top',
@@ -150,7 +157,6 @@ export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 		textOptional: true,
 		symbolPlacement: 'point',
 		iconOptional: true,
-		color: iconColor,
 		textHaloColor: ctx.bg,
 		image: buildIconMatch(),
 		group: 'pois',

@@ -120,14 +120,15 @@ export const MAPBOX: Readonly<Record<string, ProbeFeature | ProbeFeature[]>> = {
 	'label-water-river': f('natural_label', { class: 'river' }, { geometry: 'LineString' }),
 	'label-address-housenumber': f('housenum_label', { house_num: '12' }),
 	'poi-amenity': f('poi_label', { class: 'food_and_drink', maki: 'restaurant', type: 'Restaurant' }),
+	'poi-shop': f('poi_label', { class: 'store_like', maki: 'shop', type: 'Supermarket' }),
+	'poi-health': f('poi_label', { class: 'medical', maki: 'hospital', type: 'Hospital' }),
+	'poi-culture': f('poi_label', { class: 'historic', maki: 'castle', type: 'Castle' }),
+	'poi-nature': f('poi_label', { class: 'park_like', maki: 'playground', type: 'Playground' }),
+	'poi-other': f('poi_label', { class: 'public_facilities', maki: 'town-hall', type: 'Townhall' }),
 	'symbol-transit-bus': f('transit_stop_label', { mode: 'bus', stop_type: 'stop', maki: 'bus' }),
 };
 
 /** What Mapbox tells apart that the target draws as one — see `Probe.variants`. */
 export const MAPBOX_VARIANTS: Readonly<Record<string, ProbeFeature[]>> = {
-	'poi-amenity': [
-		f('poi_label', { class: 'store_like', maki: 'shop', type: 'Supermarket' }),
-		f('poi_label', { class: 'lodging', maki: 'lodging', type: 'Hotel' }),
-		f('poi_label', { class: 'park_like', maki: 'park', type: 'Park' }),
-	],
+	'poi-other': [f('poi_label', { class: 'lodging', maki: 'lodging', type: 'Hotel' })],
 };

@@ -1,6 +1,6 @@
 import type { LayerContext } from '../context.js';
 import * as b from '../../dsl/index.js';
-import { poiFades } from '../../cartography/index.js';
+import { poiPaint, type PoiCategories } from '../../cartography/index.js';
 
 // Point-of-interest icons for OpenMapTiles.
 //
@@ -209,19 +209,23 @@ function buildIconMatch(): unknown {
 	return ['match', ['get', 'class'], ...cases, ''];
 }
 
-export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
-	// POI icons are SDF sprites: their translucency lives in the `labelPoi` token's alpha, applied via
-	// symbol `opacity` — which covers both the icon and the label, so they share the opaque `labelPoi`
-	// colour and the same alpha.
-	const iconColor = ctx.c.labelPoi.opaque();
+/** The colour category of each class, as Shortbread's POIs have it; the rest take `labelPoi`. */
+export const CATEGORIES: PoiCategories = {
+	Food: 'restaurant fast_food cafe bar beer',
+	Shop: 'shop bakery butcher alcohol_shop clothing_store hairdresser laundry',
+	Health: 'pharmacy doctors dentist veterinary hospital',
+	Culture: 'attraction library theatre cinema art_gallery monument castle zoo',
+	Nature: 'picnic_site playground pitch stadium sports_centre swimming_pool swimming dog_park',
+};
 
+export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 	yield b.symbol('poi', {
 		sourceLayer: 'poi',
 		filter: ['in', ['get', 'class'], ['literal', DRAWN_CLASSES]],
 		// OpenMapTiles serves `poi` from z11, but the icons are sized for z14+ exactly as in Shortbread.
 		minzoom: 14,
 		iconSize: { base: 2, stops: { 16: 0.4, 20: 1.2 } },
-		...poiFades(ctx),
+		...poiPaint(ctx, 'class', CATEGORIES),
 		// Name label under the icon from z19+. `text-size` is 0 below z18 so the label adds no collision
 		// box at mid zoom, and an empty name renders nothing. Style block identical to the Shortbread
 		// module's — only the icon expression and the source-layer differ.
@@ -232,7 +236,6 @@ export function* pois(ctx: LayerContext): Generator<b.TaggedLayer> {
 		textOptional: true,
 		symbolPlacement: 'point',
 		iconOptional: true,
-		color: iconColor,
 		textHaloColor: ctx.bg, // OSM Bright POI halos are opaque (≈ white in light mode)
 		image: buildIconMatch(),
 		group: 'pois',

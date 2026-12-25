@@ -455,7 +455,12 @@ type ColorsOptions = {
   labelHalo?: string; // label halo
   labelShield?: string; // motorway shield background
   labelSymbol?: string; // transit icon tint
-  labelPoi?: string; // POI icon and label tint
+  labelPoi?: string; // POI icons and names; the next five follow it
+  labelPoiFood?: string; // restaurants, cafés, bars
+  labelPoiShop?: string; // shops and marketplaces
+  labelPoiHealth?: string; // doctors, hospitals, pharmacies
+  labelPoiCulture?: string; // museums, theatres, libraries, monuments and other sights
+  labelPoiNature?: string; // parks, playgrounds, sports, camp sites
   labelHousenumber?: string; // house-number labels
   labelWater?: string; // lake, sea and river names
 };
@@ -474,7 +479,7 @@ type RecolorOptions = {
 };
 ```
 
-**Keys that follow another one.** Eight keys were split off from an older one and follow it until you set them:
+**Keys that follow another one.** Thirteen keys were split off from an older one and follow it until you set them:
 `colors: { roadTrunk: 'red' }` also colours primary and secondary roads, and `transitFoot` also colours the lines of
 footways. A path's line is then drawn 15% darker than the key it follows (lighter in a dark theme), because that key is
 the pale fill of a pedestrian street. A key you set is drawn exactly as given. Where a theme has a colour of its own
@@ -484,6 +489,8 @@ for such a key, it keeps it only as long as the key it follows has the theme's c
 osm({ colors: { roadTrunk: '#C00' } }); // trunk, primary and secondary roads
 osm({ colors: { roadTrunk: '#C00', roadPrimary: '#FA0' } }); // primary roads apart
 osm({ colors: { pathFoot: '#FA8072' } }); // salmon footpaths, pedestrian streets as they were
+osm({ colors: { labelPoi: '#777' } }); // every POI grey
+osm({ colors: { labelPoi: '#777', labelPoiFood: '#C60' } }); // every POI grey, except orange restaurants and cafés
 ```
 
 In Shortbread tiles, primary and secondary ramps share a layer, which takes the primary colours.

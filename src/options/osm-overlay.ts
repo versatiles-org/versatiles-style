@@ -4,6 +4,7 @@ import {
 	mapTopics,
 	topicOf,
 	checkKeys,
+	colorOptionsKeys,
 	resolveColors,
 	resolveLayerGroups,
 	resolveIcon,
@@ -62,10 +63,9 @@ export function resolveOsmOverlay(
 		layers: resolveLayerGroups(content.layers, `${path}.layers`, getLinePreset(theme)),
 		text: resolveText(content.text, `${path}.text`, labelDefaults),
 		icon: resolveIcon(content.icon, `${path}.icon`),
-		// The derived colours go *under* the caller's, so an explicit `colors.label` still wins — and an
-		// explicit `undefined` still falls through to the theme's own value, as it did when these were
-		// constants merged in by `satellite()`.
-		colors: resolveColors(theme, { ...overlayLabelColors(theme), ...content.colors }, `${path}.colors`),
+		// The derived colours are the defaults here, so an explicit `colors.label` still wins, and an explicit
+		// `colors.labelPoi` takes the POI categories along.
+		colors: resolveColors(theme, content.colors, `${path}.colors`, overlayColors(theme)),
 		recolor: resolveRecolor(content.recolor, `${path}.recolor`),
 	};
 }
@@ -119,7 +119,7 @@ function atLightness(color: string, lightness: number, clamp: 'floor' | 'ceiling
 }
 
 /**
- * The overlay's label colours, derived from the theme rather than fixed.
+ * The theme's colours with the overlay's label colours, which are derived from the theme rather than fixed.
  *
  * Every label-text token is lightened, not just `label`: place names, POIs, transit symbols, house
  * numbers and water names each draw from their own colour, so setting only `label` leaves most of
@@ -139,13 +139,14 @@ function atLightness(color: string, lightness: number, clamp: 'floor' | 'ceiling
  * inherits from the polygon a theme that has no water hue (`gray`, `toner`) yields a neutral label,
  * which is the correct answer for those themes rather than a missing feature.
  */
-export function overlayLabelColors(theme: ResolvedTheme): ColorsOptions {
+function overlayColors(theme: ResolvedTheme): ResolvedColors {
 	const palette = getPaletteColors(theme);
 	const label = (color: string): string => atLightness(color, LABEL_LIGHTNESS, 'floor');
+	for (const key of colorOptionsKeys) if (key.startsWith('labelPoi')) palette[key] = label(palette[key]);
 	return {
+		...palette,
 		label: label(palette.label),
 		labelHalo: atLightness(palette.labelHalo, HALO_LIGHTNESS, 'ceiling'),
-		labelPoi: label(palette.labelPoi),
 		labelSymbol: label(palette.labelSymbol),
 		labelHousenumber: label(palette.labelHousenumber),
 		labelWater: atLightness(palette.water, WATER_LIGHTNESS, 'floor'),

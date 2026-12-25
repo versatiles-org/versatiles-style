@@ -11,15 +11,20 @@ export type ResolvedColors = Required<ColorsOptions>;
 
 const COLOR_KEYS = Object.fromEntries(colorOptionsKeys.map((key) => [key, true])) as KnownKeys<ColorsOptions>;
 
-export function resolveColors(theme: ResolvedTheme, overrides?: ColorsOptions, path = 'colors'): ResolvedColors {
+/** `base` holds the colours of the keys left out: the palette's, or what the satellite overlay makes of them. */
+export function resolveColors(
+	theme: ResolvedTheme,
+	overrides?: ColorsOptions,
+	path = 'colors',
+	base: ResolvedColors = getPaletteColors(theme)
+): ResolvedColors {
 	checkKeys(overrides, COLOR_KEYS, path);
-	const base = getPaletteColors(theme);
 	if (!overrides) return { ...base };
 	const result = { ...base };
 	for (const key of colorOptionsKeys) {
 		const val = overrides[key];
 		if (val == null) {
-			// A key that follows another one moves with it, once that one is no longer the palette's own colour.
+			// A key that follows another one moves with it, once that one no longer has its default colour.
 			const followed = FOLLOWS[key];
 			if (followed && Color.parse(result[followed]).asHex() !== base[followed])
 				result[key] = followedColor(key, result, theme);

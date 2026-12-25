@@ -148,7 +148,9 @@ export function minimizeThemed<T extends { theme?: ThemeOptions }>(
 	// A key that follows another one is left out where it has the colour it would follow, not the theme's.
 	if (defaults.colors && input.colors) {
 		for (const [key, followed] of Object.entries(FOLLOWS) as [keyof ColorsOptions, keyof ColorsOptions][]) {
-			defaults.colors[key] = resolveColors(theme, { [followed]: input.colors[followed] })[key];
+			defaults.colors[key] = resolveColors(theme, { [followed]: input.colors[followed] }, 'colors', defaults.colors)[
+				key
+			];
 		}
 	}
 

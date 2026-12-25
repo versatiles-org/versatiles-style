@@ -72,6 +72,11 @@ export const COLORFUL: Readonly<Required<ColorsOptions>> = Object.freeze({
 	labelShield: '#FFFFFF',
 	labelSymbol: '#66626A',
 	labelPoi: '#66666666',
+	labelPoiFood: '',
+	labelPoiShop: '',
+	labelPoiHealth: '',
+	labelPoiCulture: '',
+	labelPoiNature: '',
 	labelHousenumber: '#0F0B074D',
 	labelWater: '#4E5B68',
 });

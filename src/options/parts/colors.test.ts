@@ -15,7 +15,7 @@ describe('colour keys that follow another one', () => {
 		expect(colorOptionsKeys.indexOf(key)).toBeGreaterThan(colorOptionsKeys.indexOf(followed));
 	});
 
-	it.each(PAIRS.filter(([key]) => key.startsWith('road')))('%s takes the colour set for %s', (key, followed) => {
+	it.each(PAIRS.filter(([key]) => !key.startsWith('path')))('%s takes the colour set for %s', (key, followed) => {
 		// `classic` has a secondary colour of its own, which would no longer go with the new trunk colour
 		for (const theme of ['colorful', 'gray-dark', 'classic'] as const) {
 			expect(resolveColors(theme, { [followed]: '#112233' })[key], theme).toBe('#112233');
@@ -58,6 +58,21 @@ describe('colour keys that follow another one', () => {
 		expect(minimized.colors).toEqual(expected);
 		expect(osm(minimized)).toEqual(osm({ colors }));
 	});
+});
+
+it.each([
+	[{ labelPoi: '#112233' }, { labelPoi: '#112233' }],
+	[
+		{ labelPoi: '#112233', labelPoiShop: '#112233', labelPoiFood: '#CC6600' },
+		{ labelPoi: '#112233', labelPoiFood: '#CC6600' },
+	],
+	// the theme's own colour, which is not the one the overlay draws
+	[{ labelPoiFood: getPaletteColors('gray').labelPoi }, { labelPoiFood: getPaletteColors('gray').labelPoi }],
+] as [ColorsOptions, ColorsOptions][])('minimizes the POI colours %o of a satellite overlay', (colors, expected) => {
+	const options = { osmOverlay: { colors } };
+	const minimized = satellite.minimizeOptions(options);
+	expect(minimized).toEqual({ osmOverlay: { colors: expected } });
+	expect(satellite(minimized)).toEqual(satellite(options));
 });
 
 describe('the layers of the split colour keys', () => {

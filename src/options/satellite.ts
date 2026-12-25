@@ -91,7 +91,7 @@ export function resolveSatellite(options?: SatelliteOptions): ResolvedSatellite 
 	// `osmOverlay.theme` still wins.
 	//
 	// The overlay's imagery treatment rides on the theme rather than being merged in here: its label
-	// colours are derived from the palette by `overlayLabelColors` and its label styles are passed as
+	// colours are derived from the palette by `overlayColors` and its label styles are passed as
 	// the defaults of `text` (`OVERLAY_LABEL_STYLES`), so a caller who sets one topic keeps the
 	// overlay's others. See `features/satellite-overlay.ts`.
 	const osmOverlay = overlay === false ? false : resolveSatelliteOverlay(typeof overlay === 'object' ? overlay : {});
