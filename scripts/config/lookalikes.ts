@@ -461,7 +461,10 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 	// colours of each feature in screenshots of the map at eight places, taken on 2026-10-05. Where the
 	// two do not line up:
 	//  - its minor roads have no casing, so `roadStreetBg` takes the road's own colour.
-	//  - its footpaths are thin dashed lines whose colour was not measured, so `pathFoot` is derived.
+	//  - it draws motorways, trunk and primary roads alike, and secondary, tertiary and minor roads alike.
+	//    So `roadTrunk` takes the motorway's colours; `roadPrimary` and `roadTertiary` follow by themselves.
+	//  - its paths are green in parks, for walking and cycling alike, and pale grey elsewhere. `pathFoot`
+	//    and `pathCycle` take the green of z15, measured on 2026-12-25 along OpenStreetMap's paths.
 	googol: {
 		resembles: 'Google Maps',
 		dark: false,
@@ -484,8 +487,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			roadStreetBg: '#D8E0E7',
 			roadMotorway: '#ABBCD6',
 			roadMotorwayBg: '#899CC0',
-			roadTrunk: '#B3C2D4',
-			roadTrunkBg: '#B3C2D4',
+			roadTrunk: '#ABBCD6',
+			roadTrunkBg: '#899CC0',
 			transitRail: '#D0D3D7',
 			transitSubway: '#D0D3D7',
 			transitFoot: '#F8F7F7',
@@ -497,6 +500,8 @@ export const LOOKALIKES: Record<LookalikeTheme, Lookalike> = {
 			natureAgriculture: '#D3F8E2',
 			boundary: '#9AA0A6',
 			boundaryDisputed: '#9AA0A6',
+			pathFoot: '#90D7BA',
+			pathCycle: '#90D7BA',
 		},
 	},
 	// Read by the importer from OpenFreeMap's Liberty style.

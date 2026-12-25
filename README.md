@@ -306,7 +306,7 @@ A local server will be available at <http://localhost:8080>. Use it to select a 
 
 [![Bundle composition](assets/bundle-treemap.svg)](assets/bundle-treemap.svg?raw=true)
 
-Sized by the bundle's own source map: **115.9 KB** raw, **38 KB** gzipped, across 93 modules.
+Sized by the bundle's own source map: **116 KB** raw, **38 KB** gzipped, across 93 modules.
 
 ### Dependency Graph
 
