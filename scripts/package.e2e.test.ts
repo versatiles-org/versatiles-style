@@ -149,3 +149,39 @@ describe('exports map', () => {
 		expect(readdirSync(dist).filter((name) => name === 'declaration')).toEqual([]);
 	});
 });
+
+describe('cli', () => {
+	it('declares the versatiles-style bin and emits its file', async () => {
+		const { existsSync, readFileSync } = await import('node:fs');
+		const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+			bin?: Record<string, string>;
+		};
+		expect(pkg.bin?.['versatiles-style']).toBe('./dist/cli.js');
+		expect(existsSync(new URL('../dist/cli.js', import.meta.url))).toBe(true);
+	});
+
+	it('runs from a copy of dist without node_modules', async () => {
+		const { execFileSync } = await import('node:child_process');
+		const { cpSync, mkdtempSync, rmSync } = await import('node:fs');
+		const { tmpdir } = await import('node:os');
+		const { join } = await import('node:path');
+		const temp = mkdtempSync(join(tmpdir(), 'versatiles-style-cli-'));
+		try {
+			const dist = new URL('../dist/', import.meta.url);
+			cpSync(dist, join(temp, 'dist'), { recursive: true });
+			const stdout = execFileSync(
+				process.execPath,
+				[join(temp, 'dist', 'cli.js'), 'satellite', '{"osmOverlay":false}'],
+				{
+					cwd: temp,
+					encoding: 'utf8',
+				}
+			);
+			const style = JSON.parse(stdout);
+			expect(style.version).toBe(8);
+			expect(style.layers.length).toBeGreaterThan(0);
+		} finally {
+			rmSync(temp, { recursive: true, force: true });
+		}
+	});
+});

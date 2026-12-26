@@ -27,6 +27,9 @@ const ENTRIES = [
 	{ name: 'migrate', input: 'src/migrate/index.ts' },
 ];
 
+// The CLI shares chunks with the library entries but ships no declaration file of its own.
+const NODE_ENTRIES = [...ENTRIES, { name: 'cli', input: 'src/cli.ts' }];
+
 // Where the TypeScript plugin writes an entry's declaration, mirroring `rootDir: src`.
 const declarationOf = (input, dir) => `${dir}/${input.replace(/^src\//, '').replace(/\.ts$/, '.d.ts')}`;
 
@@ -101,7 +104,7 @@ const browserConfig = [
 
 const nodeConfig = [
 	{
-		input: Object.fromEntries(ENTRIES.map(({ name, input }) => [name, input])),
+		input: Object.fromEntries(NODE_ENTRIES.map(({ name, input }) => [name, input])),
 		// A declared dependency, installed beside the package: `migrate` evaluates expressions with it at
 		// runtime, and bundling it would ship a second copy to every consumer who also has MapLibre.
 		external: [/^@maplibre\/maplibre-gl-style-spec/],

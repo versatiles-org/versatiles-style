@@ -14,8 +14,8 @@ import { dirname, relative, resolve } from 'node:path';
 
 export const SRC = resolve(import.meta.dirname, '../../src');
 
-/** The package's entry points — `package.json` `exports`, plus the CDN bundle's own entry. */
-export const ENTRIES = ['index.ts', 'browser.ts', 'omt/index.ts', 'protomaps/index.ts', 'migrate/index.ts'];
+/** The package's entry points — `package.json` `exports`, the CLI bin, plus the CDN bundle's own entry. */
+export const ENTRIES = ['index.ts', 'cli.ts', 'browser.ts', 'omt/index.ts', 'protomaps/index.ts', 'migrate/index.ts'];
 
 /**
  * Resolves a relative specifier the way the build does. Every specifier names a file — a barrel is

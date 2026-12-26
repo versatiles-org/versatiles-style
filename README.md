@@ -174,6 +174,31 @@ const style = osm({
 writeFileSync('style.json', JSON.stringify(await inlineSources(style)));
 ```
 
+#### Command Line
+
+Installing `@versatiles/style` also installs the `versatiles-style` command. It takes a builder name (`osm` or `satellite`) and the same options object as the JavaScript API, written as JSON, and writes one style to stdout:
+
+```bash
+PUBLIC_URL="https://maps.example.org"
+mkdir -p styles
+
+for lang in de en fr; do
+  versatiles-style osm '{
+    "theme": "colorful",
+    "text": { "language": "'"$lang"'" },
+    "urls": { "base": "'"$PUBLIC_URL"'" }
+  }' > "styles/colorful_$lang.json"
+done
+```
+
+Pass `--inline` to run `inlineSources()` before writing the style. It needs the TileJSON URLs to be reachable:
+
+```bash
+versatiles-style --inline osm '{"theme":"colorful","urls":{"base":"https://maps.example.org"}}' > style.json
+```
+
+Errors are written to stderr with a non-zero exit code. When the package's `dist/` directory is copied without `npm`, the command still runs as `node dist/cli.js [...]`.
+
 The CDN bundle exposes `osm()`, `satellite()`, `guessStyle()`, `guessSchema()`, `inlineSources()`,
 `fetchTileJSON()`, `clearTileSourceCache()`, `Color` and the rest of the documented API. Five things ship in the npm package
 only, because they serve tooling rather than pages:

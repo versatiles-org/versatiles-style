@@ -8,7 +8,10 @@
 // Imports all four published subpaths through the package name, so the `exports` map is exercised the
 // way a consumer exercises it rather than by path.
 
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
 
 import { osm, satellite, guessSchema, guessStyle, inlineSources, Color } from '@versatiles/style';
 import { omt } from '@versatiles/style/omt';
@@ -22,7 +25,8 @@ import { guessOptions, deriveOptions } from '@versatiles/style/migrate';
 // `@versatiles/style` resolves to the repo's own `dist/` — every check below then passes while
 // testing the working tree instead of the tarball, which is exactly the failure this job exists to
 // rule out. So the script must be copied next to the install; this refuses to run if it was not.
-const resolved = createRequire(import.meta.url).resolve('@versatiles/style');
+const require = createRequire(import.meta.url);
+const resolved = require.resolve('@versatiles/style');
 if (!resolved.includes('node_modules')) {
 	console.error(
 		`✗ resolved @versatiles/style to ${resolved}\n` +
@@ -32,6 +36,22 @@ if (!resolved.includes('node_modules')) {
 	process.exit(1);
 }
 console.log(`testing ${resolved}\n`);
+
+const packagePath = require.resolve('@versatiles/style/package.json');
+const packageJson = JSON.parse(readFileSync(packagePath, 'utf8'));
+const cliPath = resolve(dirname(packagePath), packageJson.bin?.['versatiles-style'] ?? '');
+const binPath = join(
+	dirname(packagePath),
+	'..',
+	'..',
+	'.bin',
+	process.platform === 'win32' ? 'versatiles-style.cmd' : 'versatiles-style'
+);
+const runCli = (args) =>
+	execFileSync(process.execPath, [cliPath, ...args], {
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe'],
+	});
 
 const checks = [
 	['osm() builds a full style', () => osm({ theme: 'colorful' }).layers.length > 100],
@@ -68,6 +88,28 @@ const checks = [
 				return false;
 			} catch (e) {
 				return /textScale/.test(e.message);
+			}
+		},
+	],
+	[
+		'CLI bin is installed and points at dist/cli.js',
+		() => packageJson.bin?.['versatiles-style'] === './dist/cli.js' && existsSync(cliPath) && existsSync(binPath),
+	],
+	[
+		'CLI writes an osm style',
+		() => {
+			const style = JSON.parse(runCli(['osm', '{"theme":"gray"}']));
+			return style.version === 8 && style.layers.length > 100;
+		},
+	],
+	[
+		'CLI rejects an unknown builder with a non-zero exit',
+		() => {
+			try {
+				runCli(['nope', '{}']);
+				return false;
+			} catch (e) {
+				return e.status !== 0 && String(e.stderr).includes('unknown builder: nope');
 			}
 		},
 	],
