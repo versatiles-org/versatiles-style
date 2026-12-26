@@ -5,6 +5,67 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.2.0] - 2026-12-26
+
+### Features
+
+- add thank-partners job to acknowledge Partner sponsors in release notes ([e462929](https://github.com/versatiles-org/versatiles-style/commit/e46292946a17697231ec5a8c1fede073e16f107c))
+- export clearTileSourceCache ([f2d4bca](https://github.com/versatiles-org/versatiles-style/commit/f2d4bcabc347bea561af91239cdc7056a61bebbb))
+- **shortbread:** draw mixed_lift aerialways (closes #162) ([53d4c05](https://github.com/versatiles-org/versatiles-style/commit/53d4c05f0ce60bcd2b5835d38599ccf502f7edac))
+- add lookalike theme 'classic2', resembling OpenStreetMap's vector map (closes #156) ([13963b8](https://github.com/versatiles-org/versatiles-style/commit/13963b88f29564153f7c6bd48b260b15db47b4d8))
+- add contour lines as features.contours (closes #159) ([9e377cb](https://github.com/versatiles-org/versatiles-style/commit/9e377cbb77043bd8d9c835aeb1c0c796b9f9aea6))
+- detect feature layers as the feature tileset spec defines (closes #167) ([e97e0ce](https://github.com/versatiles-org/versatiles-style/commit/e97e0ce5ab325c3844fb8696d94ad26458462ecc))
+- tune contour colours and opacity per theme ([74fa45e](https://github.com/versatiles-org/versatiles-style/commit/74fa45eb9d87af8f1001d4ad9169ea70141eb413))
+- add water depths as features.bathymetry (closes #166) ([04d3cb3](https://github.com/versatiles-org/versatiles-style/commit/04d3cb333538275ce6985ab7b3a502deb3050216))
+- show POIs from an earlier zoom with layers.pois.minZoom (closes #164) ([6972e59](https://github.com/versatiles-org/versatiles-style/commit/6972e59d1973185fb22f5993da12602dc2b41572))
+- read layers.pois.minZoom back in guessOptions (#164) ([48712e6](https://github.com/versatiles-org/versatiles-style/commit/48712e6d749641d6137186f35b6982383cf31f35))
+- add colour keys for primary and tertiary roads and for path lines (#165) ([d0f2f65](https://github.com/versatiles-org/versatiles-style/commit/d0f2f65eecb9e5eaa2694335366e6a7e8ff90c71))
+- give the lookalike themes their own tertiary, trunk and path colours (#165) ([113574c](https://github.com/versatiles-org/versatiles-style/commit/113574cc9c99edb7b9946b8896de1343381117f5))
+- add colour keys for five categories of POIs, which follow labelPoi ([ede5f52](https://github.com/versatiles-org/versatiles-style/commit/ede5f52f665091fa5db1d5cca499ff3bb963d741))
+- give classic, classic2 and googol the POI colours of their maps ([01ac64e](https://github.com/versatiles-org/versatiles-style/commit/01ac64e5d16287e1e912b59c5790c78fcc9cffe2))
+
+### Bug Fixes
+
+- accept TileJSON 2.x and antimeridian bounds when loading tiles ([b2f311e](https://github.com/versatiles-org/versatiles-style/commit/b2f311e87fbe017207b65e7e90b02061ab7a64f6))
+- resolve tiles of a TileJSON with a relative URL ([7565cd5](https://github.com/versatiles-org/versatiles-style/commit/7565cd511da9d1afceb053ec2716fb56981b3d66))
+- **guess-style:** match satellite hints as whole words ([c374229](https://github.com/versatiles-org/versatiles-style/commit/c374229dc11b19f572a35ec5a30d9cbbdbfe5eae))
+- **boundaries:** draw disputed state borders (closes #161) ([d9958e8](https://github.com/versatiles-org/versatiles-style/commit/d9958e838489b452fe1faf582563f5ea0d4940eb))
+- keep the tms scheme of a TileJSON ([12fa789](https://github.com/versatiles-org/versatiles-style/commit/12fa789bc2a3d3183fed2d30215c603dea1a70a3))
+- don't take the renamed hillshade-vector for Mapbox tiles ([c9dc77d](https://github.com/versatiles-org/versatiles-style/commit/c9dc77d8e48c1fb14ac99bb0e1d7ca8706eb88b9))
+- give googol its measured path colours and correct its trunk colour (#165) ([11e53f2](https://github.com/versatiles-org/versatiles-style/commit/11e53f2030ef658d9509a681fcd805d983b0b671))
+- keep the style spec types on version 26, so styles compile with MapLibre 6.0 to 6.20 ([46b7782](https://github.com/versatiles-org/versatiles-style/commit/46b7782fb14282090513f5a71d7fd4ee17b51e14))
+
+### Code Refactoring
+
+- remove unused helpers ([75571b7](https://github.com/versatiles-org/versatiles-style/commit/75571b7353ae23425206c8cf9a339dd581a7c2f7))
+- share the build steps of the schema builders ([9a27d23](https://github.com/versatiles-org/versatiles-style/commit/9a27d239b7c9d00654f69737bd5b1e778c1483d6))
+
+### Documentation
+
+- show the README sponsor graphic (Sustainer and up) ([7f3aa6d](https://github.com/versatiles-org/versatiles-style/commit/7f3aa6de1cc424149e94c525030054dd6551ade4))
+- correct outdated descriptions ([90d5618](https://github.com/versatiles-org/versatiles-style/commit/90d5618de182ba08d178674e7202f32da7bbf771))
+- update bundle size and dependency graph ([66ccdc8](https://github.com/versatiles-org/versatiles-style/commit/66ccdc8bbce1c6b6439c38a6969ef29d0d82b573))
+- count the five POI colour keys in the API design ([d2ccdd6](https://github.com/versatiles-org/versatiles-style/commit/d2ccdd61f6b9bf666aa4bf3b87e92bd906efad7c))
+
+### Tests
+
+- update the bathymetry-vector fixture ([a8f7398](https://github.com/versatiles-org/versatiles-style/commit/a8f73988eac5e099d81ba003fc8662034c7bbfb5))
+- validate each published style in its own test ([7b1935c](https://github.com/versatiles-org/versatiles-style/commit/7b1935c14c5d0c6e03bc2d0072ea22cc31f677f8))
+- read contours and bathymetry back where the lookup tables are built once ([2cf3cbf](https://github.com/versatiles-org/versatiles-style/commit/2cf3cbf07272a3eb694e6858c80d19904ad23280))
+
+### CI/CD
+
+- run the tests on Ubuntu instead of macOS to avoid runner shortages ([c0026f1](https://github.com/versatiles-org/versatiles-style/commit/c0026f12e7a4dfe3ef8f1865c1b35f466f711b06))
+- run the test suite once, with coverage ([b6b9bbf](https://github.com/versatiles-org/versatiles-style/commit/b6b9bbf0fa4d05e0f10b6c516127fecfdcde4f7c))
+- **release:** grant permissions per job ([b75d766](https://github.com/versatiles-org/versatiles-style/commit/b75d7660adbbb593c4ee80474d6f7754b332a784))
+- **release:** pin the thank-partners action ([001a92c](https://github.com/versatiles-org/versatiles-style/commit/001a92c90dc62cb59209ec71143ab16df99910dd))
+
+### Chores
+
+- update dependencies and peerDependencies in package.json ([e0b2aa1](https://github.com/versatiles-org/versatiles-style/commit/e0b2aa158684195a5cbcb20283001de98122d059))
+- update dependencies and devDependencies in package.json ([b7420e5](https://github.com/versatiles-org/versatiles-style/commit/b7420e596390db216f23b495b257253ee067db4e))
+- update dependencies in package.json ([acabac7](https://github.com/versatiles-org/versatiles-style/commit/acabac74e9a6d400a7259fcf244d50ed99867f4e))
+
 ## [9.1.3] - 2026-11-25
 
 ### Bug Fixes
