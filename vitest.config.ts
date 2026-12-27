@@ -1,5 +1,11 @@
 import { defineConfig } from 'vitest/config';
 
+/**
+ * For tests that hang, not a performance limit. The first `deriveOptions` call in a file prepares its
+ * tables, which takes up to 5 s on a CI runner with coverage: Vitest's default, so CI failed at random.
+ */
+const testTimeout = 20_000;
+
 export default defineConfig({
 	test: {
 		coverage: {
@@ -15,6 +21,7 @@ export default defineConfig({
 			{
 				test: {
 					name: 'unit',
+					testTimeout,
 					include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
 					exclude: ['**/*.e2e.test.ts'],
 					setupFiles: ['./vitest.setup.ts'],
@@ -23,6 +30,7 @@ export default defineConfig({
 			{
 				test: {
 					name: 'e2e',
+					testTimeout,
 					include: ['**/*.e2e.test.ts'],
 				},
 			},
