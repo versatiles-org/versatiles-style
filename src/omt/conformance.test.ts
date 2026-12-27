@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { TileJSONSpecification } from '../types/index.js';
 import { resolveLayerGroups } from '../options/index.js';
 import { resolveOmt } from './options.js';
 import { auditSchema } from '../../scripts/lib/schema-audit.js';
@@ -112,6 +113,19 @@ describe('the schema seam', () => {
 		// Strict drops the local-name fallback but keeps both spellings of the requested language.
 		const strict = buildContext(resolveOmt({ text: { language: 'de', languageStrict: true } }));
 		expect(strict.nameField).toEqual(['coalesce', ['get', 'name:de'], ['get', 'name_de']]);
+	});
+
+	it('normalises language codes and keeps a code carried by a supplied TileJSON', () => {
+		const zh = buildContext(resolveOmt({ text: { language: 'zh-TW' } }));
+		expect(zh.nameField).toEqual(['coalesce', ['get', 'name:zh-Hant'], ['get', 'name_zh-Hant'], ['get', 'name']]);
+
+		const tileJSON: TileJSONSpecification = {
+			tilejson: '3.0.0',
+			tiles: ['https://example.org/{z}/{x}/{y}.pbf'],
+			vector_layers: [{ id: 'place', fields: { 'name:zh-TW': 'String' } }],
+		};
+		const supplied = buildContext(resolveOmt({ urls: { omt: tileJSON }, text: { language: 'zh-TW' } }));
+		expect(supplied.nameField).toEqual(['coalesce', ['get', 'name:zh-TW'], ['get', 'name_zh-TW'], ['get', 'name']]);
 	});
 });
 

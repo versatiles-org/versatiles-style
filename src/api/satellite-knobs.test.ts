@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { satellite } from './satellite.js';
 import type { SatelliteOptions } from '../options/index.js';
-import type { StyleSpecification } from '../types/index.js';
+import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 import { inlineSources } from '../lib/index.js';
 import { tileJSONFetch } from '../lib/load-tile-source.test.js';
 import { osm } from './osm.js';
@@ -199,6 +199,26 @@ describe('satellite() knob: osmOverlay', () => {
 		const s = build({ osmOverlay: { text: { language: 'de' } } });
 		const field = (layer(s, 'label-place-village')?.layout as Record<string, unknown>)['text-field'];
 		expect(field).toStrictEqual(['coalesce', ['get', 'name_de'], ['get', 'name']]);
+	});
+
+	it('normalises the overlay language and uses a supplied TileJSON language list', () => {
+		const field = (s: StyleSpecification) =>
+			(layer(s, 'label-place-village')?.layout as Record<string, unknown>)['text-field'];
+		expect(field(build({ osmOverlay: { text: { language: 'zh-TW' } } }))).toStrictEqual([
+			'coalesce',
+			['get', 'name_zh-Hant'],
+			['get', 'name'],
+		]);
+		const tileJSON: TileJSONSpecification = {
+			tilejson: '3.0.0',
+			tiles: ['https://example.org/{z}/{x}/{y}.mvt'],
+			vector_layers: [{ id: 'place', fields: { 'name_de-AT': 'String' } }],
+		};
+		const s = build({
+			urls: { osm: tileJSON },
+			osmOverlay: { text: { language: 'de-AT' } },
+		});
+		expect(field(s)).toStrictEqual(['coalesce', ['get', 'name_de-AT'], ['get', 'name']]);
 	});
 
 	it('sets every overlay label in bold, and keeps the others bold when one topic sets a font', () => {

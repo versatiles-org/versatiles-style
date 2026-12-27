@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { osm, satellite } from '../index.js';
 import { TEXT_TOPICS, type LabelStyle, type OsmOptions } from '../options/index.js';
-import type { StyleSpecification } from '../types/index.js';
+import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 import { inlineSources } from '../lib/index.js';
 import { tileJSONFetch } from '../lib/load-tile-source.test.js';
 import { Color } from '../color/index.js';
@@ -880,6 +880,35 @@ describe('osm() knob: text.language (migration table)', () => {
 
 	it('languageStrict drops the fallback', () => {
 		expect(labelField(build({ text: { language: 'de', languageStrict: true } }))).toStrictEqual(['get', 'name_de']);
+	});
+
+	it('normalises aliases, Chinese regions and regions when no TileJSON is known', () => {
+		const field = (language: string) => labelField(build({ text: { language } }));
+		expect(field('iw')).toStrictEqual(['coalesce', ['get', 'name_he'], ['get', 'name']]);
+		expect(field('in')).toStrictEqual(['coalesce', ['get', 'name_id'], ['get', 'name']]);
+		expect(field('nb')).toStrictEqual(['coalesce', ['get', 'name_no'], ['get', 'name']]);
+		expect(field('zh-TW')).toStrictEqual(['coalesce', ['get', 'name_zh-Hant'], ['get', 'name']]);
+		expect(field('zh-CN')).toStrictEqual(['coalesce', ['get', 'name_zh-Hans'], ['get', 'name']]);
+		expect(field('de-AT')).toStrictEqual(['coalesce', ['get', 'name_de'], ['get', 'name']]);
+		expect(field('pt-BR')).toStrictEqual(['coalesce', ['get', 'name_pt'], ['get', 'name']]);
+		expect(field('sr-Latn')).toStrictEqual(['coalesce', ['get', 'name_sr-Latn'], ['get', 'name']]);
+	});
+
+	it('keeps a requested code unchanged when a supplied TileJSON carries it', () => {
+		const tileJSON: TileJSONSpecification = {
+			tilejson: '3.0.0',
+			tiles: ['https://example.org/{z}/{x}/{y}.mvt'],
+			vector_layers: [
+				{
+					id: 'place',
+					fields: { 'name_de-AT': 'String', 'name_zh-TW': 'String', name_de: 'String' },
+				},
+			],
+		};
+		const field = (language: string) => labelField(build({ urls: { osm: tileJSON }, text: { language } }));
+		expect(field('de-AT')).toStrictEqual(['coalesce', ['get', 'name_de-AT'], ['get', 'name']]);
+		expect(field('zh-TW')).toStrictEqual(['coalesce', ['get', 'name_zh-TW'], ['get', 'name']]);
+		expect(field('pt-BR')).toStrictEqual(['coalesce', ['get', 'name_pt'], ['get', 'name']]);
 	});
 });
 

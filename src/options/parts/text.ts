@@ -54,7 +54,13 @@ export type ResolvedLabelStyle = Required<LabelStyle>;
  * every label and are set on the root only.
  */
 export type TextOptions = LabelStyle & {
-	/** `'local'` (each feature's own name), `'user'` (the browser language), or a code such as `'de'`. Default `'local'`. */
+	/**
+	 * `'local'` (each feature's own name), `'user'` (the browser language), or a code such as `'de'`.
+	 * Codes are normalised to the form tiles carry: legacy codes (`iw`→`he`, `in`→`id`, `ji`→`yi`,
+	 * `nb`→`no`), Chinese regions (`zh-TW`/`zh-HK`/`zh-MO`→`zh-Hant`, `zh-CN`/`zh-SG`→`zh-Hans`), and
+	 * other regions dropped (`de-AT`→`de`, `pt-BR`→`pt`) while script subtags are kept (`sr-Latn`).
+	 * Default `'local'`.
+	 */
 	language?: string;
 	/** Omit labels that have no name in `language`, instead of falling back to the local name. Default `false`. */
 	languageStrict?: boolean;
@@ -291,11 +297,63 @@ export function resolveText(
 	};
 }
 
+const LEGACY_LANGUAGE_CODES: Readonly<Record<string, string>> = {
+	iw: 'he',
+	in: 'id',
+	ji: 'yi',
+	nb: 'no',
+};
+
+const CHINESE_REGION_SCRIPTS: Readonly<Record<string, string>> = {
+	TW: 'Hant',
+	HK: 'Hant',
+	MO: 'Hant',
+	CN: 'Hans',
+	SG: 'Hans',
+};
+
+function matchAvailableLanguage(language: string, available?: readonly string[]): string | undefined {
+	if (!available?.length) return undefined;
+	const lower = language.toLowerCase();
+	return available.find((candidate) => candidate.toLowerCase() === lower);
+}
+
+function normalizeLanguageCode(language: string, available?: readonly string[]): string {
+	const exact = matchAvailableLanguage(language, available);
+	if (exact) return exact;
+
+	const parts = language.split('-').filter(Boolean);
+	if (parts.length === 0) return language;
+	const base = LEGACY_LANGUAGE_CODES[parts[0].toLowerCase()] ?? parts[0].toLowerCase();
+	const script = parts.slice(1).find((part) => /^[a-z]{4}$/i.test(part));
+	const region = parts
+		.slice(1)
+		.find((part) => /^(?:[a-z]{2}|\d{3})$/i.test(part))
+		?.toUpperCase();
+
+	let normalized: string;
+	if (base === 'zh') {
+		const chineseScript = script
+			? `${script[0].toUpperCase()}${script.slice(1).toLowerCase()}`
+			: region && CHINESE_REGION_SCRIPTS[region];
+		normalized = chineseScript ? `zh-${chineseScript}` : 'zh';
+	} else {
+		normalized = script ? `${base}-${script[0].toUpperCase()}${script.slice(1).toLowerCase()}` : base;
+	}
+	return matchAvailableLanguage(normalized, available) ?? normalized;
+}
+
 /**
- * The language labels are drawn in: `'user'` becomes the browser's language (`'de'` for `de-AT`), or
- * `'local'` where there is no browser. Every other value is returned as it is.
+ * The language labels are drawn in: `'user'` becomes the browser's language, or `'local'` where
+ * there is no browser. Every other value is normalised to a code tiles carry: legacy codes are
+ * mapped (`iw`→`he`, `in`→`id`, `ji`→`yi`, `nb`→`no`), Chinese regions become scripts (`zh-TW`→
+ * `zh-Hant`, `zh-CN`→`zh-Hans`), other regions are dropped (`de-AT`→`de`, `pt-BR`→`pt`), and script
+ * subtags are kept (`sr-Latn`). When `available` is given, a requested code already in it is preserved
+ * unchanged.
  */
-export function labelLanguage(language: string): string {
-	if (language !== 'user') return language;
-	return (typeof navigator !== 'undefined' ? navigator.language?.split('-')[0] : undefined) || 'local';
+export function labelLanguage(language: string, available?: readonly string[]): string {
+	const requested =
+		language === 'user' ? (typeof navigator !== 'undefined' ? navigator.language : undefined) || 'local' : language;
+	if (requested === '' || requested === 'local') return requested;
+	return normalizeLanguageCode(requested, available);
 }

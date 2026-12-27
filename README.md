@@ -257,7 +257,7 @@ if (guess.kind === 'osm') map.setStyle(osm(guess.options), { diff: false });
 // `code` and the option it concerns; `guess.report.provenance` says where each option came from.
 ```
 
-- `fetchFontFaces(urls?)`, `fontCovers(face, language)`, `fontScripts(face)`, `languageScript(language)`, `textScripts(text)`, `FONT_SCRIPTS` and `labelLanguage(language)` - for a font picker over the `font` of each `text` topic: the faces a glyph server publishes (from its `font_families.json`), with titles; whether a face has the glyphs for a label language; which writing systems a face covers, read from the `codeblocks` in that file — a hint, not a guarantee — and which a text uses; and the language `'user'` stands for. `osm.textGroups` lists the layers each topic sets.
+- `fetchFontFaces(urls?)`, `fontCovers(face, language)`, `fontScripts(face)`, `languageScript(language)`, `textScripts(text)`, `FONT_SCRIPTS` and `labelLanguage(language, available?)` - for a font picker over the `font` of each `text` topic: the faces a glyph server publishes (from its `font_families.json`), with titles; whether a face has the glyphs for a label language; which writing systems a face covers, read from the `codeblocks` in that file — a hint, not a guarantee — and which a text uses; and the normalised language `'user'` stands for. `osm.textGroups` lists the layers each topic sets.
 
 ```javascript
 import { fetchFontFaces, fontCovers, fontScripts } from '@versatiles/style';
@@ -306,7 +306,7 @@ A local server will be available at <http://localhost:8080>. Use it to select a 
 
 [![Bundle composition](assets/bundle-treemap.svg)](assets/bundle-treemap.svg?raw=true)
 
-Sized by the bundle's own source map: **113.7 KB** raw, **38 KB** gzipped, across 93 modules.
+Sized by the bundle's own source map: **114.5 KB** raw, **38.3 KB** gzipped, across 93 modules.
 
 ### Dependency Graph
 

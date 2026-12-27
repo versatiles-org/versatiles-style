@@ -1,6 +1,7 @@
 import type { DataDrivenPropertyValueSpecification, FormattedSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { ResolvedOmt } from './options.js';
 import { buildLayerContext, type LayerContext } from '../dsl/index.js';
+import { getLanguages } from '../lib/index.js';
 import { OMT_SCHEMA } from './schema.js';
 
 // OpenMapTiles' half of the layer context — the mirror of `src/shortbread/context.ts`. The derivation
@@ -33,7 +34,11 @@ function buildNameField(
 }
 
 export function buildContext(resolved: ResolvedOmt): LayerContext {
-	return buildLayerContext(resolved, { source: SOURCE_NAME, nameField: buildNameField });
+	return buildLayerContext(resolved, {
+		source: SOURCE_NAME,
+		nameField: buildNameField,
+		tileLanguages: typeof resolved.urls.omt === 'object' ? getLanguages(resolved.urls.omt) : undefined,
+	});
 }
 
 /**

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { TileJSONSpecification } from '../types/index.js';
 import { resolveLayerGroups } from '../options/index.js';
 import { resolveProtomaps } from './options.js';
 import { auditSchema } from '../../scripts/lib/schema-audit.js';
@@ -74,6 +75,19 @@ describe('the schema seam', () => {
 			resolveProtomaps({ urls: { protomaps: 'pmtiles://x' }, text: { language: 'de', languageStrict: true } })
 		);
 		expect(strict.nameField).toEqual(['get', 'name:de']);
+	});
+
+	it('normalises language codes and keeps a code carried by a supplied TileJSON', () => {
+		const hebrew = buildContext(resolveProtomaps({ urls: { protomaps: 'pmtiles://x' }, text: { language: 'iw' } }));
+		expect(hebrew.nameField).toEqual(['coalesce', ['get', 'name:he'], ['get', 'name']]);
+
+		const tileJSON: TileJSONSpecification = {
+			tilejson: '3.0.0',
+			tiles: ['https://example.org/{z}/{x}/{y}.mvt'],
+			vector_layers: [{ id: 'places', fields: { 'name:de-AT': 'String' } }],
+		};
+		const supplied = buildContext(resolveProtomaps({ urls: { protomaps: tileJSON }, text: { language: 'de-AT' } }));
+		expect(supplied.nameField).toEqual(['coalesce', ['get', 'name:de-AT'], ['get', 'name']]);
 	});
 
 	it('floors each layer at its own source-layer’s data zoom', () => {

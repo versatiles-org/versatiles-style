@@ -31,12 +31,13 @@ export type LayerContext = {
 };
 
 /**
- * The two things about a context that only the schema knows.
+ * The things about a context that only the schema knows.
  *
  * Everything else a context carries — colours, bg/fg, fonts, features, group visibility — is derived
- * from the resolved options and means the same thing for any tileset. These two do not: the source
- * name is the tileset's, and the field a localised label reads is a naming convention that differs per
- * schema (Shortbread and OpenMapTiles carry `name_de`, Protomaps `name:de`, OpenMapTiles both).
+ * from the resolved options and means the same thing for any tileset. These do not: the source name
+ * is the tileset's, the field a localised label reads is a naming convention that differs per schema
+ * (Shortbread and OpenMapTiles carry `name_de`, Protomaps `name:de`, OpenMapTiles both), and the
+ * language list comes from the schema's tile source when a TileJSON is supplied.
  */
 export type ContextSeam = {
 	/** MapLibre source name this schema's layers read from. */
@@ -46,6 +47,8 @@ export type ContextSeam = {
 		language: string,
 		languageStrict: boolean
 	) => DataDrivenPropertyValueSpecification<FormattedSpecification>;
+	/** Language codes the tileset carries, when its TileJSON is known. */
+	tileLanguages?: readonly string[];
 };
 
 /**
@@ -79,6 +82,6 @@ export function buildLayerContext(resolved: ContextOptions, seam: ContextSeam): 
 		features: { buildings: resolved.features.buildings, landcover: resolved.features.landcover ?? false },
 		layers: resolved.layers,
 		text: resolved.text,
-		nameField: seam.nameField(labelLanguage(resolved.text.language), resolved.text.languageStrict),
+		nameField: seam.nameField(labelLanguage(resolved.text.language, seam.tileLanguages), resolved.text.languageStrict),
 	};
 }

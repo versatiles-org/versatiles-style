@@ -44,7 +44,7 @@ describe('TEXT_TOPICS', () => {
 });
 
 describe('labelLanguage', () => {
-	it("reads 'user' as the browser language and returns every other value as it is", () => {
+	it("reads 'user' as the browser language and normalises every other code", () => {
 		vi.stubGlobal('navigator', { language: 'de-AT' });
 		try {
 			expect(labelLanguage('user')).toBe('de');
@@ -63,6 +63,48 @@ describe('labelLanguage', () => {
 			} finally {
 				vi.unstubAllGlobals();
 			}
+		}
+	});
+
+	it('maps legacy codes to current ones', () => {
+		expect(labelLanguage('iw')).toBe('he');
+		expect(labelLanguage('in')).toBe('id');
+		expect(labelLanguage('ji')).toBe('yi');
+		expect(labelLanguage('nb')).toBe('no');
+	});
+
+	it('maps Chinese regions to scripts and drops other regions while keeping scripts', () => {
+		expect(labelLanguage('zh-TW')).toBe('zh-Hant');
+		expect(labelLanguage('zh-HK')).toBe('zh-Hant');
+		expect(labelLanguage('zh-MO')).toBe('zh-Hant');
+		expect(labelLanguage('zh-CN')).toBe('zh-Hans');
+		expect(labelLanguage('zh-SG')).toBe('zh-Hans');
+		expect(labelLanguage('zh-Hant-TW')).toBe('zh-Hant');
+		expect(labelLanguage('de-AT')).toBe('de');
+		expect(labelLanguage('pt-BR')).toBe('pt');
+		expect(labelLanguage('sr-Latn')).toBe('sr-Latn');
+		expect(labelLanguage('sr-Latn-RS')).toBe('sr-Latn');
+	});
+
+	it('applies the same mapping to the browser language', () => {
+		vi.stubGlobal('navigator', { language: 'zh-TW' });
+		try {
+			expect(labelLanguage('user')).toBe('zh-Hant');
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('preserves a requested code that the tiles already carry', () => {
+		expect(labelLanguage('de-AT', ['de-AT', 'de'])).toBe('de-AT');
+		expect(labelLanguage('zh-TW', ['zh-TW', 'zh-Hant'])).toBe('zh-TW');
+		expect(labelLanguage('de-AT', ['de'])).toBe('de');
+		expect(labelLanguage('zh-TW', ['zh-Hant'])).toBe('zh-Hant');
+		vi.stubGlobal('navigator', { language: 'zh-TW' });
+		try {
+			expect(labelLanguage('user', ['zh-TW', 'zh-Hant'])).toBe('zh-TW');
+		} finally {
+			vi.unstubAllGlobals();
 		}
 	});
 });

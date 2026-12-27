@@ -301,7 +301,7 @@ type LabelStyle = {
 };
 
 type TextOptions = LabelStyle & {
-  language?: string; // 'local', 'user', 'de', 'en', …; default: 'local'           — root only
+  language?: string; // 'local', 'user', 'de', 'en', …; normalised, see below; default: 'local' — root only
   languageStrict?: boolean; // omit labels with no translation; default: false   — root only
   pitchAlignment?: 'map' | 'viewport'; // line labels in a tilted map; default: 'map' — root only
   boundaries?: LabelStyle & { countries?: LabelStyle; states?: LabelStyle };
@@ -376,6 +376,8 @@ the viewer (`'viewport'`), which keeps them readable at high pitch and with terr
 the viewer either way.
 
 `'local'` uses the feature's native name (`name` field); `'user'` reads `navigator.language` when the style is built, falling back to `'local'` where there is no `navigator`. `resolveOptions`, `minimizeOptions` and `toCode` keep `'user'` as it is, so stored options follow each viewer's browser. Use `osm.languages(tileJSON)` / `satellite.languages(tileJSON)` to discover which language codes are available in a given tileset.
+
+Requested codes are normalised to the form tiles carry: legacy codes are mapped (`iw`→`he`, `in`→`id`, `ji`→`yi`, `nb`→`no`), Chinese regions become scripts (`zh-TW`/`zh-HK`/`zh-MO`→`zh-Hant`, `zh-CN`/`zh-SG`→`zh-Hans`), other regions are dropped (`de-AT`→`de`, `pt-BR`→`pt`), and script subtags are kept (`sr-Latn`). When the tile source is a TileJSON document, a requested code that its languages contain is used unchanged. This applies to both `text.language` and `'user'`.
 
 ### Colors
 
@@ -1447,15 +1449,20 @@ and rebuild the style.
 
 ---
 
-## `labelLanguage(language): string`
+## `labelLanguage(language, available?): string`
 
-The language labels are drawn in for a `text.language`: `'user'` becomes the browser's language (`'de'`
-for `de-AT`), or `'local'` where there is no browser. Every other value is returned as it is. `osm()`,
-`fontCovers()` and `languageScript()` read `'user'` the same way, so a UI can name the language a font
-warning is about:
+The language labels are drawn in for a `text.language`: `'user'` becomes the browser's language, or
+`'local'` where there is no browser. Every other code is normalised to the form tiles carry: legacy
+codes are mapped (`iw`→`he`, `in`→`id`, `ji`→`yi`, `nb`→`no`), Chinese regions become scripts
+(`zh-TW`→`zh-Hant`, `zh-CN`→`zh-Hans`), other regions are dropped (`de-AT`→`de`, `pt-BR`→`pt`), and
+script subtags are kept (`sr-Latn`). When `available` lists the codes a TileJSON carries, a requested
+code already in it is returned unchanged. `osm()`, `fontCovers()` and `languageScript()` read
+`'user'` the same way, so a UI can name the language a font warning is about:
 
 ```ts
 labelLanguage('user'); // 'de' in a German browser, 'local' in Node.js
+labelLanguage('de-AT'); // 'de'
+labelLanguage('de-AT', ['de-AT', 'de']); // 'de-AT' (the tiles carry it)
 labelLanguage('fr'); // 'fr'
 ```
 

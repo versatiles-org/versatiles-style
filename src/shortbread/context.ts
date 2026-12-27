@@ -1,6 +1,7 @@
 import type { DataDrivenPropertyValueSpecification, FormattedSpecification } from '@maplibre/maplibre-gl-style-spec';
 import type { ResolvedOsm } from '../options/index.js';
 import { buildLayerContext, type LayerContext } from '../dsl/index.js';
+import { getLanguages } from '../lib/index.js';
 
 // Shortbread's half of the layer context. The derivation itself is schema-neutral and lives in
 // `src/dsl/context.ts`; what is restated here is only what a tileset decides for itself — its source
@@ -24,5 +25,9 @@ function buildNameField(
 }
 
 export function buildContext(resolved: ResolvedOsm): LayerContext {
-	return buildLayerContext(resolved, { source: SOURCE_NAME, nameField: buildNameField });
+	return buildLayerContext(resolved, {
+		source: SOURCE_NAME,
+		nameField: buildNameField,
+		tileLanguages: typeof resolved.urls.osm === 'object' ? getLanguages(resolved.urls.osm) : undefined,
+	});
 }
