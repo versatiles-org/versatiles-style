@@ -112,6 +112,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@jitl/quickjs-ng-wasmfile-release-sync": "^0.32.0",
     "@maplibre/maplibre-gl-native": "^6.4.1",
     "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-node-resolve": "^16.1.0",
@@ -128,6 +129,7 @@
     "maplibre-gl-style-spec-min": "npm:@maplibre/maplibre-gl-style-spec@23.2.2",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
+    "quickjs-emscripten-core": "^0.32.0",
     "rollup": "^4.71.1",
     "rollup-plugin-dts": "^6.5.1",
     "rollup-plugin-sourcemaps2": "^0.5.10",
