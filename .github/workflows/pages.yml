@@ -17,14 +17,19 @@ jobs:
   docs:
     name: Build Documentation
 
-    runs-on: macos-latest
+    # Not macOS: the docs jobs of v9.3.0 and v9.3.1 were cancelled because no macOS runner was free.
+    # Pinned like the release job in release.yml, which explains why.
+    runs-on: ubuntu-24.04
 
     permissions:
       contents: read
 
     steps:
-      - name: Install optipng
-        run: brew install optipng
+      # The same packages as in release.yml, which explains what each is for.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y optipng libopengl0 libegl1 libgles2 xvfb
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,8 +50,9 @@ jobs:
       # The screenshots and the sprite overview, which only this site shows. Kept out of `npm run build`
       # on purpose: the screenshots render from live tiles, and the release job runs the build before it
       # publishes anything, so a failed render would hold back the release.
+      # `xvfb-run -a`: the native renderer needs an X display.
       - name: Generate screenshots and sprite overview
-        run: npm run doc-site
+        run: xvfb-run -a npm run doc-site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
