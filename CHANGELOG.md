@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.3.0] - 2026-12-29
+
+### Features
+
+- match language codes such as de-AT to the languages in the tiles, closes #172 ([3625798](https://github.com/versatiles-org/versatiles-style/commit/36257981233644b2392febc817130e59768d3dab))
+- add index.json to the prebuilt styles, and nolabel and nooverlay for satellite and terrain, closes #174 ([9fa52f1](https://github.com/versatiles-org/versatiles-style/commit/9fa52f1fc6a2bcf46fa4e4d729a6c575185e70f6))
+- draw the overlay in the prebuilt satellite and terrain style.json again, closes #175 ([105b49b](https://github.com/versatiles-org/versatiles-style/commit/105b49bc507043b3accbdb53c55afdbaf9167ac8))
+- add the command versatiles-style, which writes a style to stdout, closes #163 ([70d6173](https://github.com/versatiles-org/versatiles-style/commit/70d6173d7e8725e5e830e34e849fd56def72c1c8))
+
+### Tests
+
+- build every theme in QuickJS and compare it with Node.js, closes #171 ([2cf4c99](https://github.com/versatiles-org/versatiles-style/commit/2cf4c99d958e18ce7b4800b26c8e6ece0b4fb810))
+- raise the time limit to 20 s, since the importer's first call can take 5 s in CI ([782b6d5](https://github.com/versatiles-org/versatiles-style/commit/782b6d53ea598e9a452ad50786dd60fbc0f87a41))
+
+### Chores
+
+- update dependencies in package.json ([33c4bb3](https://github.com/versatiles-org/versatiles-style/commit/33c4bb3c8c94968d1aee1f855a570d402f11adca))
+
 ## [9.2.0] - 2026-12-26
 
 ### Features
