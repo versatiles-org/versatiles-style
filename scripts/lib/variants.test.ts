@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { getStyleVariants, PUBLISHED_FEATURES, type StyleVariant } from './variants.js';
+import { getStyleIndex, getStyleVariants, PUBLISHED_FEATURES, type StyleVariant } from './variants.js';
 import type { StyleSpecification } from '../../src/types/index.js';
 import type { OsmFeaturesOptions } from '../../src/options/index.js';
 
@@ -58,7 +58,7 @@ describe('getStyleVariants()', () => {
 	it('every published variant that is not */nooverlay renders vector layers', () => {
 		for (const { name, build } of getStyleVariants()) {
 			// Deliberately layer-free published styles: bare satellite imagery and the v5 blank canvas.
-			if (name === 'satellite/style' || name === 'terrain/style') continue;
+			if (/^(satellite|terrain)\/(style|nooverlay)$/.test(name)) continue;
 			if (name.startsWith('empty/')) continue;
 			const style = build();
 			const symbols = style.layers.filter((l) => l.type === 'symbol');
@@ -80,7 +80,9 @@ describe('getStyleVariants()', () => {
 				`${base}/style must have no labels`
 			).toBe(false);
 
-			for (const suffix of ['overlay', 'en', 'de']) {
+			expect(byName.get(`${base}/nooverlay`)!.build()).toStrictEqual(bare);
+
+			for (const suffix of ['overlay', 'en', 'de', 'nolabel']) {
 				const withOverlay = byName.get(`${base}/${suffix}`)!.build();
 				expect(Object.keys(withOverlay.sources), `${base}/${suffix} lost its vector source`).toContain(
 					'versatiles-shortbread'
@@ -97,9 +99,9 @@ describe('getStyleVariants()', () => {
 
 	it('returns the expected set of variant names', () => {
 		const names = getStyleVariants().map((v) => v.name);
-		// 10 themes (5 palettes, light and dark) × 7 osm variants + 8 satellite variants
+		// 10 themes (5 palettes, light and dark) × 7 osm variants + 2 satellite styles × 6 variants
 		// + 4 legacy v5 palettes × 7 + `empty/style` (see the deprecation block below)
-		expect(names).toHaveLength(10 * 7 + 8 + 4 * 7 + 1);
+		expect(names).toHaveLength(10 * 7 + 2 * 6 + 4 * 7 + 1);
 		expect(new Set(names).size).toBe(names.length); // all unique
 
 		const paired = ['colorful', 'natural', 'muted', 'gray', 'toner'].flatMap((p) => [p, `${p}-dark`]);
@@ -117,7 +119,6 @@ describe('getStyleVariants()', () => {
 		expect(names).toContain('satellite/style');
 		expect(names).toContain('satellite/overlay');
 		expect(names).toContain('terrain/overlay');
-		expect(names).not.toContain('satellite/nooverlay'); // retired in favour of the bare /style
 	});
 
 	it('every variant builds a valid MapLibre style', () => {
@@ -150,9 +151,12 @@ describe('getStyleVariants()', () => {
 		expect(JSON.stringify(layout['text-field'])).toContain('name_de');
 	});
 
-	it('nolabel variant drops labels', () => {
-		const style = build(undefined, 'colorful/nolabel');
+	it.each(['colorful', 'satellite', 'terrain'])('%s/nolabel drops the labels and keeps the roads', (id) => {
+		const labelled = layerIds(build(undefined, id === 'colorful' ? 'colorful/style' : `${id}/overlay`));
+		const style = build(undefined, `${id}/nolabel`);
 		expect(layerIds(style)).not.toContain('label-place-village');
+		expect(layerIds(style)).toContain('street-motorway');
+		expect(labelled).toEqual(expect.arrayContaining(layerIds(style)));
 	});
 
 	// ── The `features` argument must actually be applied ────────────────────────
@@ -192,6 +196,30 @@ describe('getStyleVariants()', () => {
 	it('lets the features argument override a terrain-variant default (hillshade off)', () => {
 		const style = build({ hillshade: false }, 'colorful-terrain/style');
 		expect(layerIds(style)).not.toContain('hillshade');
+	});
+});
+
+describe('getStyleIndex()', () => {
+	const index = getStyleIndex(getStyleVariants());
+	const entry = (id: string) => index.find((style) => style.id === id);
+
+	it('lists the languages and variants of a style, as the frontend specification defines it', () => {
+		expect(entry('colorful')).toStrictEqual({ id: 'colorful', languages: ['de', 'en'], variants: ['nolabel'] });
+		expect(entry('colorful-terrain')).toStrictEqual({ id: 'colorful-terrain', languages: ['de', 'en'] });
+		for (const id of ['satellite', 'terrain']) {
+			expect(entry(id)).toStrictEqual({ id, languages: ['de', 'en'], variants: ['nolabel', 'nooverlay'] });
+		}
+	});
+
+	it('lists each style once, and leaves out the v5 names', () => {
+		const palettes = ['colorful', 'natural', 'muted', 'gray', 'toner'].flatMap((p) => [p, `${p}-dark`]);
+		const expected = [...palettes.flatMap((p) => [p, `${p}-terrain`]), 'satellite', 'terrain'];
+		expect(index.map((style) => style.id).sort()).toStrictEqual(expected.sort());
+	});
+
+	it('lists only styles that have a style.json', () => {
+		const names = getStyleVariants().map((v) => v.name);
+		for (const { id } of index) expect(names).toContain(`${id}/style`);
 	});
 });
 

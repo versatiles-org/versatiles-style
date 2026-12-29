@@ -30,7 +30,7 @@ Run by `npm run build`, except `screenshots.ts` as noted below; you rarely invok
 
 | Script             | Alias                         | Does                                                                               |
 | ------------------ | ----------------------------- | ---------------------------------------------------------------------------------- |
-| `build-styles.ts`  | `build-styles`                | Bundles every style variant into `release/styles.tar.gz`.                          |
+| `build-styles.ts`  | `build-styles`                | Bundles every style variant and their `index.json` into `release/styles.tar.gz`.   |
 | `build-sprites.ts` | `build-sprites`               | Packs `icons/` into sprite sheets under `release/sprites/`.                        |
 | `icons-report.ts`  | `icons-report`, `doc-sprites` | Renders the icon overview; `--public` writes `docs/sprites.html`.                  |
 | `screenshots.ts`   | `doc-screenshots`, `doc-site` | Renders the style previews used in the README. Release workflow only, not `build`. |

@@ -1,6 +1,6 @@
 import { mkdirSync } from 'fs';
 import { resolve } from 'path';
-import { getStyleVariants, PUBLISHED_FEATURES } from './lib/variants.js';
+import { getStyleIndex, getStyleVariants, PUBLISHED_FEATURES } from './lib/variants.js';
 import { inlineSources } from '../src/lib/index.js';
 import { StyleSpecification, validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { writeTarball, type TarEntry } from './lib/tarball.js';
@@ -9,7 +9,7 @@ const dirDst = new URL('../release', import.meta.url).pathname;
 mkdirSync(dirDst, { recursive: true });
 
 /**
- * Well under the real figure (~950 KB for 107 styles), so adding a variant never trips it. The entry
+ * Well under the real figure (~1150 KB for 111 styles), so adding a variant never trips it. The entry
  * count below is the check that actually catches a lost style; this is the backstop for entries that
  * are present but empty, which a count cannot see.
  */
@@ -48,14 +48,17 @@ if (validationIssues.length > 0) {
 	);
 }
 
-// Awaited, and verified against the number of styles that went in: the write used to be a bare
+// The list of styles, so an app can find out which styles and languages there are.
+entries.push({ name: 'index.json', body: JSON.stringify(getStyleIndex(variants), null, '\t') + '\n' });
+
+// Awaited, and verified against the number of files that went in: the write used to be a bare
 // `pack.pipe(...).pipe(...)`, which returns before any of it has happened, so a write error surfaced as
 // an unhandled stream error rather than a non-zero exit.
 const size = await writeTarball(resolve(dirDst, 'styles.tar.gz'), entries, {
-	entries: variants.length,
+	entries: variants.length + 1,
 	minBytes: MIN_BYTES,
 });
-console.log(`Saved ${variants.length} styles into styles.tar.gz (${(size / 1024).toFixed(0)} KB).`);
+console.log(`Saved ${variants.length} styles and index.json into styles.tar.gz (${(size / 1024).toFixed(0)} KB).`);
 
 function produce(name: string, style: StyleSpecification): void {
 	// Validate the style; collect errors to report once the progress bar finishes.

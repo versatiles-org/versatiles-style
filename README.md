@@ -71,6 +71,8 @@ Lookalike themes are not part of the prebuilt `styles.tar.gz`; generate them wit
 Download the assets from the [latest release](https://github.com/versatiles-org/versatiles-style/releases/latest/):
 
 - **[styles.tar.gz](https://github.com/versatiles-org/versatiles-style/releases/latest/download/styles.tar.gz):** Contains the styles above in multiple languages (the lookalike themes are generated on demand).
+  - `index.json` lists the styles with their languages and variants, as defined in the [frontend specification](https://docs.versatiles.org/compendium/specification_frontend.html#file-assetsstylesindexjson).
+  - Variants are `nolabel.json`, without labels, and for `satellite` and `terrain` also `nooverlay.json`, with only the imagery.
   - **Note:** These styles use `tiles.versatiles.org` as the source for tiles, fonts (glyphs), and icons (sprites).
   - **Note:** The vector styles draw land cover under OSM. `osm()` leaves that off unless you set `features.landcover`.
 - **[sprites.tar.gz](https://github.com/versatiles-org/versatiles-style/releases/latest/download/sprites.tar.gz):** Includes map icons and other sprites.

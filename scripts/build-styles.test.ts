@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { TarEntry } from './lib/tarball.js';
+import type { StyleIndexEntry } from './lib/variants.js';
 
 console.log = vi.fn();
 
@@ -53,10 +54,13 @@ describe('build-styles', () => {
 			`${style}-terrain/de.json`,
 		]);
 		['satellite', 'terrain'].forEach((style) => {
-			expectedFiles.push(`${style}/style.json`, `${style}/overlay.json`, `${style}/en.json`, `${style}/de.json`);
+			for (const file of ['style', 'overlay', 'en', 'de', 'nolabel', 'nooverlay']) {
+				expectedFiles.push(`${style}/${file}.json`);
+			}
 		});
 		// v5 published `empty` as a single style.
 		expectedFiles.push('empty/style.json');
+		expectedFiles.push('index.json');
 		expectedFiles.sort();
 
 		expect(generatedFiles).toStrictEqual(expectedFiles);
@@ -64,6 +68,21 @@ describe('build-styles', () => {
 		// The count the script asks `writeTarball` to verify has to be the number of entries it passed,
 		// or the check it added would pass vacuously.
 		expect(captured.calls[0].entries.length).toBe(expectedFiles.length);
+
+		// Every file `index.json` lists is in the archive, and every file it doesn't list is an old name.
+		const body = captured.calls[0].entries.find((entry) => entry.name === 'index.json')!.body;
+		const index = JSON.parse(String(body)) as StyleIndexEntry[];
+		const listed = index.flatMap(({ id, languages = [], variants = [] }) =>
+			['style', ...languages, ...variants].map((file) => `${id}/${file}.json`)
+		);
+		expect(listed.filter((file) => !generatedFiles.includes(file))).toStrictEqual([]);
+		expect(new Set(listed).size).toBe(listed.length);
+
+		const isOldName = (file: string) =>
+			legacy.some((name) => file.startsWith(`${name}/`) || file.startsWith(`${name}-terrain/`)) ||
+			['empty/style.json', 'satellite/overlay.json', 'terrain/overlay.json'].includes(file);
+		const unlisted = generatedFiles.filter((file) => file !== 'index.json' && !listed.includes(file));
+		expect(unlisted).toStrictEqual(generatedFiles.filter(isOldName));
 		// Importing the script builds every variant for real — ~1.3s alone, but over 5s on a loaded CI
 		// runner sharing cores with the rest of the suite, which is what failed the v6.0.1 release on
 		// the default 5s timeout. Same headroom as `build-sprites.test.ts`.
