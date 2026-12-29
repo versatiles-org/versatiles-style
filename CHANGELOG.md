@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.3.1] - 2026-12-29
+
+### Bug Fixes
+
+- keep maplibre-gl-style-spec on version 26, so that styles compile with MapLibre 6.0 to 6.20 ([e2beec8](https://github.com/versatiles-org/versatiles-style/commit/e2beec8cf1703ffe458c9838b2083dceb2e4f3b6))
+
 ## [9.3.0] - 2026-12-29
 
 ### Features
