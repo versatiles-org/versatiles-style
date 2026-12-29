@@ -4,12 +4,49 @@ import { osm, satellite } from '../src/index.js';
 import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { existsSync, mkdirSync, readFileSync } from 'fs';
 import { resolve } from 'path';
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { DEFAULT_BASE } from '../src/options/index.js';
+import { explain } from './lib/tile-cache.js';
 
 mkdirSync('docs', { recursive: true });
 
 /** Where `npm run build-sprites` puts the sheets this working tree builds. */
 const SPRITE_DIR = new URL('../release/sprites', import.meta.url).pathname;
+
+// Node gives each address of a host 250 ms to connect, unless it is the last one. GitHub's runners are
+// far from the tile server and have no IPv6 to fall back on, so a slow connection would fail there.
+setDefaultAutoSelectFamilyAttemptTimeout(5000);
+
+const ATTEMPTS = 3;
+const downloads = new Map<string, Promise<Uint8Array>>();
+
+/**
+ * Downloads a resource once, however many maps ask for it. All maps render at the same time and show
+ * the same place, so without this they sent 390 requests for 23 different files, 274 of them at once.
+ */
+function download(url: string): Promise<Uint8Array> {
+	let data = downloads.get(url);
+	if (!data) {
+		data = fetchWithRetry(url);
+		downloads.set(url, data);
+	}
+	return data;
+}
+
+async function fetchWithRetry(url: string): Promise<Uint8Array> {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			const res = await fetch(url);
+			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			return new Uint8Array(await res.arrayBuffer());
+		} catch (error) {
+			const message = `${url}: ${explain(error)}`;
+			if (attempt >= ATTEMPTS) throw new Error(message, { cause: error });
+			console.warn(`retrying ${message}`);
+			await new Promise((done) => setTimeout(done, 1000 * attempt));
+		}
+	}
+}
 
 /**
  * Every resource the engine asks for. Sprites are served from `release/sprites/`; everything else —
@@ -41,11 +78,8 @@ const request = (
 		if (!existsSync(file)) return cb(new Error(`${file} does not exist — run \`npm run build-sprites\``));
 		return cb(undefined, { data: readFileSync(file) });
 	}
-	fetch(url).then(
-		async (res) => {
-			if (!res.ok) return cb(new Error(`HTTP ${res.status} for ${url.href}`));
-			cb(undefined, { data: new Uint8Array(await res.arrayBuffer()) });
-		},
+	download(url.href).then(
+		(data) => cb(undefined, { data }),
 		(error: unknown) => cb(error instanceof Error ? error : new Error(String(error)))
 	);
 };
