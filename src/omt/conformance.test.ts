@@ -113,6 +113,16 @@ describe('the schema seam', () => {
 		const strict = buildContext(resolveOmt({ text: { language: 'de', languageStrict: true } }));
 		expect(strict.nameField).toEqual(['coalesce', ['get', 'name:de'], ['get', 'name_de']]);
 	});
+
+	it('matches the language to the TileJSON', () => {
+		const omt = {
+			tilejson: '3.0.0' as const,
+			tiles: ['https://example.org/{z}/{x}/{y}'],
+			vector_layers: [{ id: 'place', fields: { 'name:zh': 'String' } }],
+		};
+		const context = buildContext(resolveOmt({ urls: { omt }, text: { language: 'zh-TW', languageStrict: true } }));
+		expect(context.nameField).toEqual(['coalesce', ['get', 'name:zh'], ['get', 'name_zh']]);
+	});
 });
 
 describe('mixed-geometry source-layers', () => {

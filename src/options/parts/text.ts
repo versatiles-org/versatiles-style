@@ -54,7 +54,15 @@ export type ResolvedLabelStyle = Required<LabelStyle>;
  * every label and are set on the root only.
  */
 export type TextOptions = LabelStyle & {
-	/** `'local'` (each feature's own name), `'user'` (the browser language), or a code such as `'de'`. Default `'local'`. */
+	/**
+	 * `'local'` (each feature's own name), `'user'` (the browser language), or a code such as `'de'`.
+	 * Default `'local'`.
+	 *
+	 * Codes are matched to those in the tiles: old codes are replaced (`iw` → `he`, `in` → `id`, `ji` → `yi`,
+	 * `nb` → `no`), Chinese regions become scripts (`zh-TW` → `zh-Hant`, `zh-CN` → `zh-Hans`), and other
+	 * regions are dropped (`de-AT` → `de`). If the tiles are given as a TileJSON, a code they contain is used
+	 * unchanged.
+	 */
 	language?: string;
 	/** Omit labels that have no name in `language`, instead of falling back to the local name. Default `false`. */
 	languageStrict?: boolean;
@@ -291,11 +299,38 @@ export function resolveText(
 	};
 }
 
+/** Codes that tiles, which take theirs from OSM's `name:<code>` keys, spell differently. */
+const LANGUAGE_ALIASES: Readonly<Record<string, string>> = { iw: 'he', in: 'id', ji: 'yi', nb: 'no' };
+
 /**
- * The language labels are drawn in: `'user'` becomes the browser's language (`'de'` for `de-AT`), or
- * `'local'` where there is no browser. Every other value is returned as it is.
+ * The language labels are drawn in, given the codes the tiles contain, if they are known.
+ *
+ * The first of these that the tiles contain: the code as requested, the converted code (see
+ * `labelLanguage`), and the plain language, so `zh-TW` finds `zh` in tiles without `zh-Hant`. A Latin
+ * script is a transliteration the user asked for, so `sr-Latn` never becomes the Cyrillic `sr`. If
+ * nothing matches or the codes aren't known, it is the converted code.
+ */
+export function matchLanguage(language: string, available: readonly string[] = []): string {
+	if (language === 'user') {
+		// Browsers can add a variant (`ca-valencia`), which tiles rarely have.
+		language = (typeof navigator !== 'undefined' && navigator.language?.replace(/-[a-z\d]{5,}.*/, '')) || 'local';
+	}
+	const converted = language
+		.replace(/^zh-(TW|HK|MO)$/, 'zh-Hant')
+		.replace(/^zh-(CN|SG)$/, 'zh-Hans')
+		.replace(/-([A-Z]{2}|\d{3})(?=-|$)/, '')
+		.replace(/^(iw|in|ji|nb)(?=-|$)/, (code) => LANGUAGE_ALIASES[code]);
+	const candidates = [language, converted];
+	if (!converted.includes('-Latn')) candidates.push(converted.split('-')[0], language.split('-')[0]);
+	return candidates.find((code) => available.includes(code)) ?? converted;
+}
+
+/**
+ * The language labels are drawn in when the languages of the tiles aren't known: `'user'` becomes the
+ * browser's language, or `'local'` where there is no browser. Codes are converted to the ones tiles use:
+ * `iw` → `he`, `in` → `id`, `ji` → `yi`, `nb` → `no`, `zh-TW` → `zh-Hant`, `zh-CN` → `zh-Hans`, and other
+ * regions are dropped (`de-AT` → `de`). Scripts are kept (`sr-Latn`).
  */
 export function labelLanguage(language: string): string {
-	if (language !== 'user') return language;
-	return (typeof navigator !== 'undefined' ? navigator.language?.split('-')[0] : undefined) || 'local';
+	return matchLanguage(language);
 }

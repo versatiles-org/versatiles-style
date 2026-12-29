@@ -1,7 +1,15 @@
 import type { DataDrivenPropertyValueSpecification, FormattedSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { Color } from '../color/index.js';
-import { colorOptionsKeys, labelLanguage } from '../options/index.js';
-import type { ColorsOptions, ResolvedColors, ResolvedLayerGroups, ResolvedText, Palette } from '../options/index.js';
+import { getLanguages } from '../lib/index.js';
+import { colorOptionsKeys, matchLanguage } from '../options/index.js';
+import type {
+	ColorsOptions,
+	ResolvedColors,
+	ResolvedLayerGroups,
+	ResolvedText,
+	Palette,
+	TileSource,
+} from '../options/index.js';
 import { isDarkPalette } from '../themes/index.js';
 
 export type ColorSet = Record<keyof ColorsOptions, Color>;
@@ -31,16 +39,18 @@ export type LayerContext = {
 };
 
 /**
- * The two things about a context that only the schema knows.
+ * The things about a context that only the schema knows.
  *
  * Everything else a context carries — colours, bg/fg, fonts, features, group visibility — is derived
- * from the resolved options and means the same thing for any tileset. These two do not: the source
- * name is the tileset's, and the field a localised label reads is a naming convention that differs per
- * schema (Shortbread and OpenMapTiles carry `name_de`, Protomaps `name:de`, OpenMapTiles both).
+ * from the resolved options and means the same thing for any tileset. These do not: the source
+ * name and the tiles are the tileset's, and the field a localised label reads is a naming convention that
+ * differs per schema (Shortbread and OpenMapTiles carry `name_de`, Protomaps `name:de`, OpenMapTiles both).
  */
 export type ContextSeam = {
 	/** MapLibre source name this schema's layers read from. */
 	source: string;
+	/** The tiles: a TileJSON says which languages they contain, a URL doesn't. */
+	tiles: TileSource;
 	/** Builds the `text-field` expression for the resolved language settings. */
 	nameField: (
 		language: string,
@@ -71,6 +81,8 @@ export function buildLayerContext(resolved: ContextOptions, seam: ContextSeam): 
 	const bg = Color.parse(isDarkPalette(resolved.theme) ? '#000000' : '#ffffff');
 	const fg = bg.invertLuminosity();
 
+	const languages = typeof seam.tiles === 'string' ? undefined : getLanguages(seam.tiles);
+
 	return {
 		source: seam.source,
 		c,
@@ -79,6 +91,6 @@ export function buildLayerContext(resolved: ContextOptions, seam: ContextSeam): 
 		features: { buildings: resolved.features.buildings, landcover: resolved.features.landcover ?? false },
 		layers: resolved.layers,
 		text: resolved.text,
-		nameField: seam.nameField(labelLanguage(resolved.text.language), resolved.text.languageStrict),
+		nameField: seam.nameField(matchLanguage(resolved.text.language, languages), resolved.text.languageStrict),
 	};
 }

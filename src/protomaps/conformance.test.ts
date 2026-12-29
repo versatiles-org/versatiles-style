@@ -76,6 +76,18 @@ describe('the schema seam', () => {
 		expect(strict.nameField).toEqual(['get', 'name:de']);
 	});
 
+	it('matches the language to the TileJSON', () => {
+		const protomaps = {
+			tilejson: '3.0.0' as const,
+			tiles: ['https://example.org/{z}/{x}/{y}'],
+			vector_layers: [{ id: 'place', fields: { 'name:zh': 'String' } }],
+		};
+		const context = buildContext(
+			resolveProtomaps({ urls: { protomaps }, text: { language: 'zh-TW', languageStrict: true } })
+		);
+		expect(context.nameField).toEqual(['get', 'name:zh']);
+	});
+
 	it('floors each layer at its own source-layer’s data zoom', () => {
 		// `roads` starts at z3 here, where Shortbread's `streets` starts at z4 and OpenMapTiles' at z4.
 		const road = style.layers.find((l) => l.id === 'street-motorway') as { minzoom?: number } | undefined;

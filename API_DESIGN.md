@@ -377,6 +377,18 @@ the viewer either way.
 
 `'local'` uses the feature's native name (`name` field); `'user'` reads `navigator.language` when the style is built, falling back to `'local'` where there is no `navigator`. `resolveOptions`, `minimizeOptions` and `toCode` keep `'user'` as it is, so stored options follow each viewer's browser. Use `osm.languages(tileJSON)` / `satellite.languages(tileJSON)` to discover which language codes are available in a given tileset.
 
+Apps can pass on the language code of the device, because codes are matched to those in the tiles, for `'user'` too:
+
+| Requested                               | Used                           |
+| --------------------------------------- | ------------------------------ |
+| old codes `iw`, `in`, `ji`, `nb`        | `he`, `id`, `yi`, `no`         |
+| `zh-TW`, `zh-HK`, `zh-MO`               | `zh-Hant`                      |
+| `zh-CN`, `zh-SG`                        | `zh-Hans`                      |
+| other regions, such as `de-AT`, `pt-BR` | without the region: `de`, `pt` |
+| scripts, such as `sr-Latn`              | unchanged                      |
+
+If the tiles are given as a TileJSON, a code they contain is used unchanged. If they contain neither it nor the code from the table, the plain language is used where they have it: `zh-TW` finds `zh`. Only a Latin script never falls back this way, so `sr-Latn` doesn't become the Cyrillic `sr`.
+
 ### Colors
 
 `ColorsOptions` sets named color values for the palette. `RecolorOptions` applies post-processing transforms on top of the resolved palette — useful for tinting, grayscale, or contrast adjustments without redefining individual colors.
@@ -1449,13 +1461,14 @@ and rebuild the style.
 
 ## `labelLanguage(language): string`
 
-The language labels are drawn in for a `text.language`: `'user'` becomes the browser's language (`'de'`
-for `de-AT`), or `'local'` where there is no browser. Every other value is returned as it is. `osm()`,
-`fontCovers()` and `languageScript()` read `'user'` the same way, so a UI can name the language a font
-warning is about:
+The language labels are drawn in for a `text.language`, when the languages of the tiles aren't known:
+`'user'` becomes the browser's language, or `'local'` where there is no browser, and codes are converted
+as described under [Text & icons](#text--icons). `fontCovers()` and `languageScript()` read a language the
+same way, so a UI can name the language a font warning is about:
 
 ```ts
 labelLanguage('user'); // 'de' in a German browser, 'local' in Node.js
+labelLanguage('zh-TW'); // 'zh-Hant'
 labelLanguage('fr'); // 'fr'
 ```
 

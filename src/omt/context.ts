@@ -33,7 +33,7 @@ function buildNameField(
 }
 
 export function buildContext(resolved: ResolvedOmt): LayerContext {
-	return buildLayerContext(resolved, { source: SOURCE_NAME, nameField: buildNameField });
+	return buildLayerContext(resolved, { source: SOURCE_NAME, tiles: resolved.urls.omt, nameField: buildNameField });
 }
 
 /**

@@ -24,5 +24,5 @@ function buildNameField(
 }
 
 export function buildContext(resolved: ResolvedOsm): LayerContext {
-	return buildLayerContext(resolved, { source: SOURCE_NAME, nameField: buildNameField });
+	return buildLayerContext(resolved, { source: SOURCE_NAME, tiles: resolved.urls.osm, nameField: buildNameField });
 }

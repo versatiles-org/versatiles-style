@@ -55,14 +55,17 @@ function buildRasterPaint(raster: ResolvedSatellite['raster']): Record<string, n
 // Build OSM vector overlay layers for satellite context.
 // Filters out background and all fill layers (they would obscure satellite imagery).
 // Keeps slot anchors, roads, boundaries, and labels/symbols.
-function buildOsmOverlayLayers(overlayResolved: ResolvedSatelliteOverlay): StyleSpecification['layers'] {
+function buildOsmOverlayLayers(
+	overlayResolved: ResolvedSatelliteOverlay,
+	tiles: TileSource
+): StyleSpecification['layers'] {
 	// Run the full OSM pipeline on the overlay's already-resolved options. Only the cartographic half —
-	// theme, layers, text, icon, colors, recolor — goes to `osm()`, which fills in its own URL defaults
-	// here; `layerOpacity` is the overlay's own and `osm()` would reject it. The style built from them is
+	// theme, layers, text, icon, colors, recolor — goes to `osm()`, with the tiles, whose TileJSON can name
+	// their languages; `layerOpacity` is the overlay's own and `osm()` would reject it. The style built from them is
 	// used for its layers alone; `satelliteFn` attaches the real vector source afterwards, from the
 	// satellite options' own `urls.osm`.
 	const { layerOpacity, ...cartography } = overlayResolved;
-	const overlayStyle = osm(cartography);
+	const overlayStyle = osm({ ...cartography, urls: { osm: tiles } });
 
 	// Filter: remove the opaque background layer and all fill layers.
 	// Slot anchors (background type with opacity 0) are kept — they provide stable beforeId targets.
@@ -124,7 +127,7 @@ function satelliteFn(options?: SatelliteOptions): StyleSpecification {
 
 	if (resolved.osmOverlay !== false) {
 		// OSM vector overlay: roads, labels, boundaries on top of satellite
-		const overlayLayers = buildOsmOverlayLayers(resolved.osmOverlay);
+		const overlayLayers = buildOsmOverlayLayers(resolved.osmOverlay, resolved.urls.osm);
 		layers.push(...overlayLayers);
 
 		// Also add the OSM vector source (reusing the already-prefetched OSM source)

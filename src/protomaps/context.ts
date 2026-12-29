@@ -26,7 +26,11 @@ function buildNameField(
 }
 
 export function buildContext(resolved: ResolvedProtomaps): LayerContext {
-	return buildLayerContext(resolved, { source: SOURCE_NAME, nameField: buildNameField });
+	return buildLayerContext(resolved, {
+		source: SOURCE_NAME,
+		tiles: resolved.urls.protomaps,
+		nameField: buildNameField,
+	});
 }
 
 /** Where each Protomaps source-layer's data begins, for the data floor in `buildLayers`. */

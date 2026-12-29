@@ -6,6 +6,7 @@ import {
 	TEXT_TOPICS,
 	labelLanguage,
 	mapTopics,
+	matchLanguage,
 	resolveText,
 	topicOf,
 	type ResolvedLabelStyle,
@@ -44,7 +45,7 @@ describe('TEXT_TOPICS', () => {
 });
 
 describe('labelLanguage', () => {
-	it("reads 'user' as the browser language and returns every other value as it is", () => {
+	it("reads 'user' as the browser language and keeps plain codes", () => {
 		vi.stubGlobal('navigator', { language: 'de-AT' });
 		try {
 			expect(labelLanguage('user')).toBe('de');
@@ -63,6 +64,75 @@ describe('labelLanguage', () => {
 			} finally {
 				vi.unstubAllGlobals();
 			}
+		}
+	});
+
+	it.each([
+		['iw', 'he'],
+		['in', 'id'],
+		['ji', 'yi'],
+		['nb', 'no'],
+		['nb-NO', 'no'],
+		['zh', 'zh'],
+		['zh-TW', 'zh-Hant'],
+		['zh-HK', 'zh-Hant'],
+		['zh-MO', 'zh-Hant'],
+		['zh-Hant-TW', 'zh-Hant'],
+		['zh-CN', 'zh-Hans'],
+		['zh-SG', 'zh-Hans'],
+		['de-AT', 'de'],
+		['pt-BR', 'pt'],
+		['es-419', 'es'],
+		['sr-Latn', 'sr-Latn'],
+		['sr-Latn-RS', 'sr-Latn'],
+		['be-tarask', 'be-tarask'],
+		['inh', 'inh'],
+		['', ''],
+	])('converts %j to %j, also as the browser language', (requested, expected) => {
+		expect(labelLanguage(requested)).toBe(expected);
+		if (requested === '' || requested === 'be-tarask') return;
+		vi.stubGlobal('navigator', { language: requested });
+		try {
+			expect(labelLanguage('user')).toBe(expected);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('drops a variant of the browser language', () => {
+		vi.stubGlobal('navigator', { language: 'ca-valencia' });
+		try {
+			expect(labelLanguage('user')).toBe('ca');
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+});
+
+describe('matchLanguage', () => {
+	it.each([
+		['the requested code', 'de-AT', ['de', 'de-AT'], 'de-AT'],
+		['the requested code', 'zh-TW', ['zh-Hant', 'zh-TW'], 'zh-TW'],
+		['the requested code', 'nb', ['nb', 'no'], 'nb'],
+		['the converted code', 'zh-TW', ['zh', 'zh-Hant'], 'zh-Hant'],
+		['the converted code', 'sr-Latn-RS', ['sr', 'sr-Latn'], 'sr-Latn'],
+		['the plain language', 'zh-TW', ['zh'], 'zh'],
+		['the plain language', 'sr-Cyrl-RS', ['sr', 'sr-Latn'], 'sr'],
+		['the plain language', 'nb-NO', ['nb'], 'nb'],
+		['no other script for Latin', 'sr-Latn', ['sr'], 'sr-Latn'],
+		['the converted code if nothing matches', 'pt-BR', ['de'], 'pt'],
+		['local names, whatever the tiles contain', 'local', ['de'], 'local'],
+	])('uses %s: %s in tiles with %j', (_, requested, available, expected) => {
+		expect(matchLanguage(requested, available)).toBe(expected);
+	});
+
+	it('matches the browser language too', () => {
+		vi.stubGlobal('navigator', { language: 'zh-TW' });
+		try {
+			expect(matchLanguage('user', ['zh'])).toBe('zh');
+			expect(matchLanguage('user', ['zh-TW', 'zh'])).toBe('zh-TW');
+		} finally {
+			vi.unstubAllGlobals();
 		}
 	});
 });

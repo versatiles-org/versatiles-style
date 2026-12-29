@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { osm, satellite } from '../index.js';
 import { TEXT_TOPICS, type LabelStyle, type OsmOptions } from '../options/index.js';
-import type { StyleSpecification } from '../types/index.js';
+import type { StyleSpecification, TileJSONSpecification } from '../types/index.js';
 import { inlineSources } from '../lib/index.js';
 import { tileJSONFetch } from '../lib/load-tile-source.test.js';
 import { Color } from '../color/index.js';
@@ -880,6 +880,20 @@ describe('osm() knob: text.language (migration table)', () => {
 
 	it('languageStrict drops the fallback', () => {
 		expect(labelField(build({ text: { language: 'de', languageStrict: true } }))).toStrictEqual(['get', 'name_de']);
+	});
+
+	it('converts the code when the tiles are a URL, and matches it to the languages of a TileJSON', () => {
+		const osm: TileJSONSpecification = {
+			tilejson: '3.0.0',
+			tiles: ['https://example.org/{z}/{x}/{y}'],
+			vector_layers: [{ id: 'place_labels', fields: { name: 'String', 'name_de-AT': 'String', name_zh: 'String' } }],
+		};
+		const field = (language: string, urls?: OsmOptions['urls']) =>
+			labelField(build({ urls, text: { language, languageStrict: true } }));
+		expect(field('de-AT')).toStrictEqual(['get', 'name_de']);
+		expect(field('zh-TW')).toStrictEqual(['get', 'name_zh-Hant']);
+		expect(field('de-AT', { osm })).toStrictEqual(['get', 'name_de-AT']);
+		expect(field('zh-TW', { osm })).toStrictEqual(['get', 'name_zh']);
 	});
 });
 
