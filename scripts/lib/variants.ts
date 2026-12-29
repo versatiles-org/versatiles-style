@@ -87,10 +87,9 @@ export function getStyleVariants(features?: OsmFeaturesOptions): StyleVariant[] 
 	// v5 published `empty` as a single style with no language or terrain siblings.
 	variants.push({ name: 'empty/style', build: () => osm({ layers: false, features }), unlisted: true });
 
-	// The published `/style` is bare imagery: a satellite basemap people compose on top of. The
-	// overlay lives at its own name, with `/en` and `/de` as its language variants. Note this is the
-	// opposite of the library default, where `satellite()` includes the overlay — a bare published
-	// style is the more useful starting point, but a bare API default would be the less useful one.
+	// As in every other style, `/style` is the complete map with local names, like `satellite()` itself, and
+	// `/en` and `/de` only change the language. `/nooverlay` is the bare imagery, which was `/style` from v6
+	// to v9.2. In those versions the complete map was `/overlay`, so that name still works.
 	const addSatellite = (id: string, options: SatelliteOptions): void => {
 		const add = (file: string, osmOverlay: SatelliteOptions['osmOverlay'], unlisted?: true) =>
 			variants.push({
@@ -99,7 +98,7 @@ export function getStyleVariants(features?: OsmFeaturesOptions): StyleVariant[] 
 				...(unlisted && { unlisted }),
 			});
 
-		add('style', false);
+		add('style', undefined);
 		add('overlay', undefined, true);
 		for (const language of LANGUAGES) add(language, { text: { language } });
 		add('nolabel', { layers: { labels: false } });

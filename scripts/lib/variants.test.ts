@@ -58,7 +58,7 @@ describe('getStyleVariants()', () => {
 	it('every published variant that is not */nooverlay renders vector layers', () => {
 		for (const { name, build } of getStyleVariants()) {
 			// Deliberately layer-free published styles: bare satellite imagery and the v5 blank canvas.
-			if (/^(satellite|terrain)\/(style|nooverlay)$/.test(name)) continue;
+			if (name.endsWith('/nooverlay')) continue;
 			if (name.startsWith('empty/')) continue;
 			const style = build();
 			const symbols = style.layers.filter((l) => l.type === 'symbol');
@@ -68,29 +68,43 @@ describe('getStyleVariants()', () => {
 	});
 
 	it('the published satellite styles split bare imagery from the overlay', () => {
-		// `/style` is bare imagery; `/overlay`, `/en` and `/de` carry the vector overlay. The guard
-		// is that an overlay variant can never silently lose its overlay — the defect that shipped
-		// `satellite/style` identical to the bare style (A1).
+		// Only `/nooverlay` is bare imagery. The guard is that no other file can silently lose its
+		// overlay — the defect that shipped `satellite/style` identical to the bare style (A1).
 		const byName = new Map(getStyleVariants().map((v) => [v.name, v]));
 		for (const base of ['satellite', 'terrain']) {
-			const bare = byName.get(`${base}/style`)!.build();
-			expect(Object.keys(bare.sources), `${base}/style must be bare imagery`).not.toContain('versatiles-shortbread');
+			const bare = byName.get(`${base}/nooverlay`)!.build();
+			expect(Object.keys(bare.sources), `${base}/nooverlay must be bare imagery`).not.toContain(
+				'versatiles-shortbread'
+			);
 			expect(
 				bare.layers.some((l) => l.type === 'symbol'),
-				`${base}/style must have no labels`
+				`${base}/nooverlay must have no labels`
 			).toBe(false);
 
-			expect(byName.get(`${base}/nooverlay`)!.build()).toStrictEqual(bare);
-
-			for (const suffix of ['overlay', 'en', 'de', 'nolabel']) {
+			for (const suffix of ['style', 'overlay', 'en', 'de', 'nolabel']) {
 				const withOverlay = byName.get(`${base}/${suffix}`)!.build();
 				expect(Object.keys(withOverlay.sources), `${base}/${suffix} lost its vector source`).toContain(
 					'versatiles-shortbread'
 				);
 				expect(
 					JSON.stringify(withOverlay) === JSON.stringify(bare),
-					`${base}/${suffix} is identical to the bare ${base}/style`
+					`${base}/${suffix} is identical to the bare ${base}/nooverlay`
 				).toBe(false);
+			}
+		}
+	});
+
+	it('the languages of a satellite style differ from its style.json only in the label text', () => {
+		const withoutText = (name: string) => {
+			const style = build(undefined, name);
+			for (const layer of style.layers) delete (layer.layout as Record<string, unknown> | undefined)?.['text-field'];
+			return style;
+		};
+		for (const base of ['satellite', 'terrain']) {
+			expect(build(undefined, `${base}/overlay`)).toStrictEqual(build(undefined, `${base}/style`));
+			for (const language of ['en', 'de']) {
+				expect(build(undefined, `${base}/${language}`)).not.toStrictEqual(build(undefined, `${base}/style`));
+				expect(withoutText(`${base}/${language}`)).toStrictEqual(withoutText(`${base}/style`));
 			}
 		}
 	});
@@ -152,7 +166,7 @@ describe('getStyleVariants()', () => {
 	});
 
 	it.each(['colorful', 'satellite', 'terrain'])('%s/nolabel drops the labels and keeps the roads', (id) => {
-		const labelled = layerIds(build(undefined, id === 'colorful' ? 'colorful/style' : `${id}/overlay`));
+		const labelled = layerIds(build(undefined, `${id}/style`));
 		const style = build(undefined, `${id}/nolabel`);
 		expect(layerIds(style)).not.toContain('label-place-village');
 		expect(layerIds(style)).toContain('street-motorway');
