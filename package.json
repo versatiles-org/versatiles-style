@@ -23,6 +23,9 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "versatiles-style": "dist/cli.mjs"
+  },
   "sideEffects": false,
   "devEngines": {
     "runtime": {

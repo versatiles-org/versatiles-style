@@ -133,6 +133,40 @@ describe('exports map', () => {
 		expect(unshipped, 'exports entries that `files` would leave out of the tarball').toEqual([]);
 	});
 
+	it('has a command in one file, which runs alone and imports only what Node has', async () => {
+		const { readFileSync } = await import('node:fs');
+		const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+			bin?: Record<string, string>;
+		};
+		expect(pkg.bin).toStrictEqual({ 'versatiles-style': 'dist/cli.mjs' });
+
+		const code = readFileSync(new URL('../dist/cli.mjs', import.meta.url), 'utf8');
+		expect(code.startsWith('#!/usr/bin/env node\n')).toBe(true);
+		const imports = [...code.matchAll(/\bimport\b[^;"'`]*["']([^"']+)["']/g)].map((match) => match[1]);
+		expect(imports.length).toBeGreaterThan(0);
+		expect(imports.filter((name) => !name.startsWith('node:'))).toStrictEqual([]);
+	});
+
+	it('the built command writes the same style as the library, and keeps stdout clean on errors', async () => {
+		const { spawnSync } = await import('node:child_process');
+		const { fileURLToPath } = await import('node:url');
+		const { osm } = await import('../dist/index.js');
+		const cli = fileURLToPath(new URL('../dist/cli.mjs', import.meta.url));
+		const command = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+
+		const good = command('gray', '--language', 'de');
+		expect(good.status).toBe(0);
+		expect(JSON.parse(good.stdout)).toStrictEqual(
+			JSON.parse(JSON.stringify(osm({ theme: 'gray', text: { language: 'de' } })))
+		);
+
+		for (const bad of [command(), command('grey-ish'), command('gray', '--options', '{')]) {
+			expect(bad.status).toBe(1);
+			expect(bad.stdout).toBe('');
+			expect(bad.stderr).not.toContain('    at ');
+		}
+	});
+
 	// `files` is `dist/*`, which takes the whole directory — including anything the build meant to
 	// clean up and did not. `build-node` removes `dist/declaration`, the per-module intermediate the
 	// TypeScript plugin writes before `rollup-plugin-dts` flattens it; left behind it would add ~200

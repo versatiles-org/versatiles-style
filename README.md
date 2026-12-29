@@ -194,6 +194,30 @@ A `style.json` written without `inlineSources` still carries a `url` reference, 
 hits the same relative-tile problem. This is exactly what the published styles do — `build-styles.ts`
 calls `inlineSources` before writing each one.
 
+### Command Line
+
+The package has a command that writes one style to stdout, for build scripts and static hosting. It needs
+no installation: `npx @versatiles/style colorful` works too. To write a style for each language:
+
+```bash
+PUBLIC_URL="https://maps.example.org"
+mkdir -p styles
+curl -fsS "$PUBLIC_URL/tiles/osm-vector/tiles.json" > osm.json
+
+for lang in de en fr; do
+  versatiles-style colorful --language "$lang" --base "$PUBLIC_URL" --tilejson osm=osm.json > "styles/colorful_$lang.json"
+done
+```
+
+- The first argument is any theme of `osm()`, or `satellite`.
+- `--language` and `--base` are shortcuts for the language of the labels and the public address of your server.
+- `--options '{"layers":{"labels":false}}'` takes any other option of `osm()` or `satellite()` as JSON.
+- `--tilejson <name>=<file>` includes a TileJSON, as `inlineSources` does. The command never downloads
+  anything itself, and warns about sources that are only a link.
+
+`versatiles-style --help` lists all styles and options. The command is the single file `dist/cli.mjs`, which
+runs alone with Node.js, for example in a Docker image.
+
 ---
 
 ## Style Generation Methods

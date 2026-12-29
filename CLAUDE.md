@@ -12,6 +12,7 @@ Docs to read rather than guess from: `API_DESIGN.md` (the API contract and the v
 - `src/cartography/`, `src/features/`, `src/dsl/`: shared layer definitions, optional style parts (light, terrain, sky), layer-building helpers.
 - `src/themes/`: `colorful.ts` is hand-written, `tables.ts` is generated.
 - `src/migrate/`: `guessOptions`, from a foreign style back to options.
+- `src/cli/`: the `versatiles-style` command, built into the single file `dist/cli.mjs`. It's a thin layer over `osm()` and `satellite()`, does no network I/O, and isn't an `exports` subpath.
 - `src/exports.ts`: what both entries share. `src/index.ts` (npm) adds authoring helpers, `src/browser.ts` (CDN) doesn't.
 - `scripts/`: dev tooling, never shipped. `scripts/config/` holds theme and icon tables.
 - `dev/`: Vite playground and icon editor (`/icons.html`).

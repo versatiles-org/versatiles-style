@@ -8,7 +8,11 @@
 // Imports all four published subpaths through the package name, so the `exports` map is exercised the
 // way a consumer exercises it rather than by path.
 
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
 import { osm, satellite, guessSchema, guessStyle, inlineSources, Color } from '@versatiles/style';
 import { omt } from '@versatiles/style/omt';
@@ -33,7 +37,36 @@ if (!resolved.includes('node_modules')) {
 }
 console.log(`testing ${resolved}\n`);
 
+const expected = JSON.stringify(osm({ theme: 'gray', text: { language: 'de' } }));
+
 const checks = [
+	[
+		'the installed command writes a style',
+		() => {
+			const command = join(
+				resolved.slice(0, resolved.lastIndexOf('node_modules')),
+				'node_modules/.bin/versatiles-style'
+			);
+			return (
+				execFileSync(command, ['gray', '--language', 'de'], { encoding: 'utf8', stdio: 'pipe' }).trim() === expected
+			);
+		},
+	],
+	[
+		'cli.mjs runs alone, without the package around it',
+		() => {
+			const dir = mkdtempSync(join(tmpdir(), 'versatiles-style-'));
+			try {
+				copyFileSync(join(dirname(resolved), 'cli.mjs'), join(dir, 'cli.mjs'));
+				const { stdout, status } = spawnSync(process.execPath, [join(dir, 'cli.mjs'), 'gray', '--language', 'de'], {
+					encoding: 'utf8',
+				});
+				return status === 0 && stdout.trim() === expected;
+			} finally {
+				rmSync(dir, { recursive: true });
+			}
+		},
+	],
 	['osm() builds a full style', () => osm({ theme: 'colorful' }).layers.length > 100],
 	['satellite() builds a style', () => satellite().layers.length > 0],
 	['omt() builds a full style', () => omt().layers.length > 100],

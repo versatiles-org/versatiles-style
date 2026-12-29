@@ -134,6 +134,24 @@ const nodeConfig = [
 			handler(level, log);
 		},
 	},
+	{
+		// The `versatiles-style` command. A build of its own, not one of `ENTRIES`: it is one file without
+		// chunks or dependencies, so that a Docker image can copy it alone. `.mjs`, because without the
+		// package's `"type": "module"` beside it older Node 20 versions read a `.js` file as CommonJS.
+		input: 'src/cli/index.ts',
+		output: { file: 'dist/cli.mjs', format: 'es', banner: '#!/usr/bin/env node' },
+		plugins: [
+			nodeResolve({ browser: false }),
+			// Its own config, because only the command may use the APIs of Node.js.
+			typescript({ tsconfig: 'tsconfig.cli.json', sourceMap: false, noEmit: true, outDir: 'dist' }),
+			commonjs(),
+			terser({ module: true }),
+		],
+		onLog(level, log, handler) {
+			if (log.code === 'CIRCULAR_DEPENDENCY') return;
+			handler(level, log);
+		},
+	},
 	// `rollup-plugin-dts` is single-entry, so each subpath gets its own flattening pass. Types shared
 	// between entries are therefore inlined into each `.d.ts` rather than chunked — a few KB of
 	// duplication in the type files only, which never reaches the runtime bundle.
